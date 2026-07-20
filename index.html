@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
 
-    <!-- Firebase SDKs (compat v9 for single-file usage) -->
+    <!-- Firebase SDKs (compat v9) -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
     </script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js">
@@ -32,11 +32,9 @@
             padding: 0;
             box-sizing: border-box;
         }
-
         html {
             scroll-behavior: smooth;
         }
-
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: #f2f4f7;
@@ -44,18 +42,14 @@
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
-
-        /* ===== IOS STYLE VARIABLES ===== */
         :root {
             --bg-body: #f2f4f7;
             --bg-card: rgba(255, 255, 255, 0.72);
-            --bg-card-solid: #ffffff;
             --bg-glass: rgba(255, 255, 255, 0.60);
             --text-primary: #1c1c1e;
             --text-secondary: #3a3a3c;
             --text-muted: #8e8e93;
             --border-color: rgba(60, 60, 67, 0.08);
-            --border-light: rgba(60, 60, 67, 0.04);
             --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.02);
             --shadow-md: 0 8px 40px rgba(0, 0, 0, 0.04);
             --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.06);
@@ -65,7 +59,6 @@
             --gradient-text: linear-gradient(135deg, #007AFF, #AF52DE);
         }
 
-        /* ===== GLASSMORPHISM UTILITY ===== */
         .glass {
             background: var(--bg-glass);
             backdrop-filter: blur(20px) saturate(180%);
@@ -73,7 +66,6 @@
             border: 1px solid rgba(255, 255, 255, 0.6);
             box-shadow: var(--shadow-md);
         }
-
         .glass-card {
             background: var(--bg-card);
             backdrop-filter: blur(12px) saturate(180%);
@@ -82,25 +74,20 @@
             box-shadow: var(--shadow-sm);
             transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
-
         .glass-card:hover {
             transform: translateY(-4px);
             box-shadow: var(--shadow-lg);
             border-color: rgba(0, 122, 255, 0.15);
         }
-
-        /* ===== TYPOGRAPHY & ACCENTS ===== */
         .gradient-text {
             background: var(--gradient-text);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-
         .gradient-bg {
             background: var(--gradient-main);
         }
-
         .btn-primary {
             background: var(--gradient-main);
             color: #fff;
@@ -116,18 +103,15 @@
             gap: 10px;
             box-shadow: 0 4px 16px rgba(0, 122, 255, 0.25);
         }
-
         .btn-primary:hover {
             transform: translateY(-2px) scale(1.02);
             box-shadow: 0 8px 30px rgba(0, 122, 255, 0.35);
         }
-
         .btn-primary:disabled {
             opacity: 0.6;
             cursor: not-allowed;
             transform: none !important;
         }
-
         .btn-outline {
             background: transparent;
             color: var(--text-primary);
@@ -142,14 +126,12 @@
             align-items: center;
             gap: 10px;
         }
-
         .btn-outline:hover {
             background: rgba(0, 122, 255, 0.04);
             border-color: var(--accent-start);
             color: var(--accent-start);
             transform: translateY(-2px);
         }
-
         .btn-danger {
             background: #ff3b30;
             color: #fff;
@@ -164,14 +146,11 @@
             align-items: center;
             gap: 8px;
         }
-
         .btn-danger:hover {
             background: #e0352b;
             transform: translateY(-2px);
             box-shadow: 0 4px 16px rgba(255, 59, 48, 0.3);
         }
-
-        /* ===== NAVIGATION ===== */
         .nav-glass {
             background: rgba(255, 255, 255, 0.72);
             backdrop-filter: blur(20px) saturate(180%);
@@ -180,11 +159,9 @@
             box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
             transition: box-shadow 0.3s ease;
         }
-
         .nav-glass.scrolled {
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
         }
-
         .nav-link {
             position: relative;
             font-weight: 500;
@@ -194,11 +171,9 @@
             cursor: pointer;
             text-decoration: none;
         }
-
         .nav-link:hover {
             color: var(--accent-start);
         }
-
         .nav-link::after {
             content: '';
             position: absolute;
@@ -210,12 +185,9 @@
             border-radius: 4px;
             transition: width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
-
         .nav-link:hover::after {
             width: 100%;
         }
-
-        /* ===== MOBILE MENU ===== */
         #mobile-menu {
             max-height: 0;
             overflow: hidden;
@@ -230,14 +202,12 @@
             border-bottom: 1px solid var(--border-color);
             padding: 0 1.5rem;
         }
-
         #mobile-menu.open {
             max-height: 500px;
             opacity: 1;
             transform: translateY(0);
             padding: 1.25rem 1.5rem;
         }
-
         #mobile-menu .nav-link {
             display: block;
             padding: 0.6rem 0;
@@ -245,12 +215,10 @@
             transform: translateX(-12px);
             transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
-
         #mobile-menu.open .nav-link {
             opacity: 1;
             transform: translateX(0);
         }
-
         #menu-toggle .fa-times {
             display: none;
         }
@@ -261,12 +229,10 @@
             display: inline-block;
         }
 
-        /* ===== PROFILE DROPDOWN ===== */
         .profile-dropdown {
             position: relative;
             display: inline-block;
         }
-
         .profile-dropdown-content {
             display: none;
             position: absolute;
@@ -283,11 +249,9 @@
             z-index: 100;
             overflow: hidden;
         }
-
         .profile-dropdown-content.show {
             display: block;
         }
-
         .profile-dropdown-content a,
         .profile-dropdown-content button {
             display: flex;
@@ -305,20 +269,17 @@
             transition: background 0.15s ease;
             font-family: 'Inter', sans-serif;
         }
-
         .profile-dropdown-content a:hover,
         .profile-dropdown-content button:hover {
             background: rgba(0, 122, 255, 0.06);
             color: var(--accent-start);
         }
-
-        .profile-dropdown-content .dropdown-divider {
+        .dropdown-divider {
             height: 1px;
             background: var(--border-color);
             margin: 0.25rem 0;
         }
 
-        /* ===== MODAL ===== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -331,11 +292,9 @@
             align-items: center;
             padding: 1.5rem;
         }
-
         .modal-overlay.active {
             display: flex;
         }
-
         .modal-box {
             background: #ffffff;
             border-radius: 24px;
@@ -347,7 +306,9 @@
             box-shadow: 0 40px 80px rgba(0, 0, 0, 0.2);
             animation: modalFade 0.3s ease;
         }
-
+        .modal-box.wide {
+            max-width: 700px;
+        }
         @keyframes modalFade {
             from {
                 opacity: 0;
@@ -358,7 +319,6 @@
                 transform: scale(1) translateY(0);
             }
         }
-
         .modal-close {
             position: absolute;
             top: 1rem;
@@ -370,16 +330,13 @@
             background: none;
             border: none;
         }
-
         .modal-close:hover {
             color: var(--text-primary);
         }
-
         .modal-box .relative {
             position: relative;
         }
 
-        /* ===== FORM INPUTS ===== */
         .form-input {
             width: 100%;
             padding: 14px 18px;
@@ -392,18 +349,15 @@
             color: var(--text-primary);
             font-family: 'Inter', sans-serif;
         }
-
         .form-input:focus {
             outline: none;
             border-color: var(--accent-start);
             box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.08);
             background: #ffffff;
         }
-
         .form-input::placeholder {
             color: var(--text-muted);
         }
-
         select.form-input {
             appearance: none;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238e8e93' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
@@ -412,7 +366,6 @@
             padding-right: 44px;
         }
 
-        /* ===== PRODUCT CARD ===== */
         .product-card {
             background: var(--bg-card);
             backdrop-filter: blur(12px);
@@ -423,31 +376,26 @@
             transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             box-shadow: var(--shadow-sm);
         }
-
         .product-card:hover {
             transform: translateY(-6px);
             box-shadow: var(--shadow-lg);
             border-color: rgba(0, 122, 255, 0.12);
         }
-
         .product-card .product-image {
             width: 100%;
             height: 200px;
             object-fit: cover;
             background: #e8ecf0;
         }
-
         .product-card .product-body {
             padding: 1.25rem 1.5rem 1.5rem;
         }
-
         .product-card .product-price {
             font-size: 1.5rem;
             font-weight: 800;
             color: var(--accent-start);
         }
 
-        /* ===== ADMIN PANEL ===== */
         #admin-panel {
             display: none;
             position: fixed;
@@ -456,11 +404,9 @@
             background: #f2f4f7;
             overflow-y: auto;
         }
-
         #admin-panel.open {
             display: block;
         }
-
         .admin-sidebar {
             background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(16px);
@@ -471,7 +417,6 @@
             width: 240px;
             flex-shrink: 0;
         }
-
         .admin-sidebar .nav-link {
             display: flex;
             align-items: center;
@@ -489,18 +434,15 @@
             font-family: 'Inter', sans-serif;
             font-size: 0.95rem;
         }
-
         .admin-sidebar .nav-link:hover,
         .admin-sidebar .nav-link.active {
             background: rgba(0, 122, 255, 0.08);
             color: var(--accent-start);
         }
-
         .admin-sidebar .nav-link i {
             width: 20px;
             text-align: center;
         }
-
         .admin-sidebar .nav-link.text-red-500 {
             color: #ff3b30;
         }
@@ -508,11 +450,6 @@
             background: rgba(255, 59, 48, 0.08);
         }
 
-        .admin-tab-content {
-            display: block;
-        }
-
-        /* ===== CHAT WIDGET ===== */
         .chat-widget {
             position: fixed;
             bottom: 24px;
@@ -523,11 +460,9 @@
             align-items: flex-end;
             gap: 12px;
         }
-
         .chat-widget.hidden {
             display: none !important;
         }
-
         .chat-toggle {
             width: 60px;
             height: 60px;
@@ -544,12 +479,10 @@
             justify-content: center;
             flex-shrink: 0;
         }
-
         .chat-toggle:hover {
             transform: scale(1.05);
             box-shadow: 0 12px 40px rgba(0, 122, 255, 0.45);
         }
-
         .cart-fixed {
             width: 60px;
             height: 60px;
@@ -567,12 +500,10 @@
             flex-shrink: 0;
             position: relative;
         }
-
         .cart-fixed:hover {
             transform: scale(1.05);
             box-shadow: 0 12px 40px rgba(0, 122, 255, 0.45);
         }
-
         .cart-fixed .cart-badge {
             position: absolute;
             top: -6px;
@@ -589,11 +520,9 @@
             justify-content: center;
             border: 2px solid #fff;
         }
-
         .cart-fixed .cart-badge.hidden {
             display: none;
         }
-
         .chat-box {
             display: none;
             position: absolute;
@@ -608,11 +537,9 @@
             overflow: hidden;
             flex-direction: column;
         }
-
         .chat-box.open {
             display: flex;
         }
-
         .chat-header {
             padding: 1rem 1.25rem;
             background: var(--gradient-main);
@@ -622,7 +549,6 @@
             align-items: center;
             justify-content: space-between;
         }
-
         .chat-messages {
             flex: 1;
             padding: 1rem;
@@ -631,7 +557,6 @@
             min-height: 200px;
             background: #f8f9fc;
         }
-
         .chat-message {
             margin-bottom: 0.75rem;
             max-width: 85%;
@@ -641,28 +566,24 @@
             line-height: 1.4;
             word-wrap: break-word;
         }
-
         .chat-message.user {
             background: var(--gradient-main);
             color: #fff;
             margin-left: auto;
             border-bottom-right-radius: 4px;
         }
-
         .chat-message.admin {
             background: #e8ecf0;
             color: var(--text-primary);
             margin-right: auto;
             border-bottom-left-radius: 4px;
         }
-
         .chat-message .msg-time {
             font-size: 0.65rem;
             opacity: 0.6;
             margin-top: 4px;
             display: block;
         }
-
         .chat-input-area {
             display: flex;
             gap: 8px;
@@ -670,7 +591,6 @@
             border-top: 1px solid var(--border-color);
             background: #fff;
         }
-
         .chat-input-area input {
             flex: 1;
             padding: 10px 14px;
@@ -681,11 +601,9 @@
             font-family: 'Inter', sans-serif;
             transition: border 0.2s ease;
         }
-
         .chat-input-area input:focus {
             border-color: var(--accent-start);
         }
-
         .chat-input-area button {
             padding: 10px 18px;
             border-radius: 60px;
@@ -696,12 +614,10 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
-
         .chat-input-area button:hover {
             transform: scale(1.03);
         }
 
-        /* ===== CART DRAWER ===== */
         #cart-drawer {
             position: fixed;
             top: 0;
@@ -720,11 +636,9 @@
             flex-direction: column;
             padding: 1.5rem;
         }
-
         #cart-drawer.open {
             transform: translateX(0);
         }
-
         #cart-overlay {
             position: fixed;
             inset: 0;
@@ -736,12 +650,10 @@
             pointer-events: none;
             transition: opacity 0.3s ease;
         }
-
         #cart-overlay.open {
             opacity: 1;
             pointer-events: auto;
         }
-
         .cart-item {
             display: flex;
             align-items: center;
@@ -749,28 +661,23 @@
             padding: 12px 0;
             border-bottom: 1px solid var(--border-color);
         }
-
         .cart-item img {
             width: 50px;
             height: 50px;
             object-fit: cover;
             border-radius: 8px;
         }
-
         .cart-item .item-details {
             flex: 1;
         }
-
         .cart-item .item-name {
             font-weight: 600;
             color: var(--text-primary);
         }
-
         .cart-item .item-price {
             color: var(--accent-start);
             font-weight: 600;
         }
-
         .cart-item .item-remove {
             color: #ff3b30;
             cursor: pointer;
@@ -779,7 +686,6 @@
             border: none;
         }
 
-        /* ===== TOAST ===== */
         .toast {
             position: fixed;
             bottom: 100px;
@@ -801,12 +707,10 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
         .toast.show {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
-
         .toast.success {
             background: rgba(52, 199, 89, 0.92);
         }
@@ -817,12 +721,14 @@
             background: rgba(0, 122, 255, 0.92);
         }
 
-        /* ===== RESPONSIVE ===== */
         @media (max-width: 640px) {
             .modal-box {
                 padding: 1.5rem;
                 margin: 0.5rem;
                 max-height: 95vh;
+            }
+            .modal-box.wide {
+                max-width: 100%;
             }
             .chat-box {
                 width: calc(100vw - 48px);
@@ -860,7 +766,6 @@
                 font-size: 1.3rem;
             }
         }
-
         .product-img-placeholder {
             width: 100%;
             height: 200px;
@@ -871,21 +776,12 @@
             color: #8e8e93;
             font-size: 3rem;
         }
-
-        .dropdown-divider {
-            height: 1px;
-            background: var(--border-color);
-            margin: 0.25rem 0;
-        }
-
         .line-clamp-2 {
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-
-        /* scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
         }
@@ -899,7 +795,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #a8a8aa;
         }
-
         .reveal {
             opacity: 0;
             transform: translateY(30px);
@@ -917,6 +812,43 @@
         }
         .reveal-delay-3 {
             transition-delay: 0.15s;
+        }
+        /* Skeleton Loader */
+        .skeleton {
+            background: #e8ecf0;
+            border-radius: 8px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+        .order-status-badge {
+            padding: 2px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .order-status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .order-status-badge.confirmed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .order-status-badge.shipped {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        .order-status-badge.delivered {
+            background: #d1fae5;
+            color: #065f46;
         }
     </style>
 </head>
@@ -984,8 +916,7 @@
                         <span class="text-gray-600 text-lg sm:text-xl block mt-2">Curated for developers &amp; creators.</span>
                     </p>
                     <p class="text-gray-500 text-base sm:text-lg max-w-xl mt-4 leading-relaxed">
-                        Browse our collection of premium digital products — from UI kits to full-stack templates.
-                        <strong class="text-gray-800">Sign in</strong> to purchase and manage your orders.
+                        Browse our collection of premium digital products. <strong class="text-gray-800">Sign in</strong> to purchase and manage your orders.
                     </p>
                     <div class="flex flex-wrap gap-4 mt-8">
                         <a href="#products" class="btn-primary"><i class="fas fa-shopping-bag"></i> Browse Products</a>
@@ -1028,10 +959,7 @@
                 <p class="text-gray-500 mt-4 max-w-2xl mx-auto">Sign in to purchase. All items come with lifetime updates.</p>
             </div>
             <div id="products-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                <div class="col-span-full text-center py-12 text-gray-400">
-                    <i class="fas fa-spinner fa-spin text-2xl"></i>
-                    <p class="mt-2">Loading products...</p>
-                </div>
+                <!-- Skeleton Loaders will be shown here -->
             </div>
         </div>
     </section>
@@ -1046,8 +974,7 @@
             <div class="w-12 h-1 gradient-bg rounded-full mx-auto mt-4"></div>
             <p class="text-gray-500 mt-6 leading-relaxed max-w-2xl mx-auto">
                 SWD Store is your trusted source for high-quality digital products. Every item is carefully crafted,
-                tested, and backed by dedicated support. Whether you're a developer, designer, or entrepreneur,
-                we have the tools you need to succeed.
+                tested, and backed by dedicated support.
             </p>
             <div class="grid sm:grid-cols-3 gap-6 mt-10">
                 <div class="glass-card rounded-2xl p-6">
@@ -1143,7 +1070,7 @@
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">Payment Address</label>
                         <div class="flex gap-2">
-                            <input type="text" id="payment-address" class="form-input flex-1" value="bkash: 01XXXXXXXXX" readonly />
+                            <input type="text" id="payment-address" class="form-input flex-1" readonly />
                             <button onclick="copyPaymentAddress()" class="btn-outline text-sm px-4 py-2 flex-shrink-0"><i class="fas fa-copy"></i></button>
                         </div>
                         <p class="text-xs text-gray-400 mt-1">Send the exact amount to this address.</p>
@@ -1154,6 +1081,18 @@
                     </div>
                     <button id="place-order-btn" class="btn-primary w-full justify-center"><i class="fas fa-check-circle"></i> Place Order</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDERS MODAL (NEW) -->
+    <div id="orders-modal" class="modal-overlay">
+        <div class="modal-box wide relative">
+            <button class="modal-close" onclick="closeModal('orders-modal')">&times;</button>
+            <h3 class="text-2xl font-bold text-gray-900 mb-1">📦 My Orders</h3>
+            <p class="text-gray-500 text-sm mb-4">Your purchase history.</p>
+            <div id="user-orders-list" class="space-y-3 max-h-[60vh] overflow-y-auto">
+                <p class="text-gray-400 text-center py-4"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>
             </div>
         </div>
     </div>
@@ -1194,7 +1133,7 @@
                     <div id="admin-products-list" class="grid sm:grid-cols-2 gap-4"><p class="text-gray-500 col-span-full">Loading products...</p></div>
                     <div id="add-product-form" style="display:none;" class="mt-6 glass-card rounded-2xl p-6">
                         <h4 class="font-bold text-gray-800 mb-4">Add New Product</h4>
-                        <form onsubmit="return handleAddProduct(event)">
+                        <form id="add-product-form-element" onsubmit="return handleAddProduct(event)">
                             <div class="space-y-4">
                                 <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Name *</label><input type="text" id="prod-name" class="form-input" placeholder="e.g. UI Kit Pro" required /></div>
                                 <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Description</label><textarea id="prod-desc" class="form-input" rows="3" placeholder="Describe the product..."></textarea></div>
@@ -1210,14 +1149,21 @@
                     <div id="admin-chats-list" class="space-y-4"><p class="text-gray-500">Loading conversations...</p></div>
                 </div>
                 <div id="admin-settings" class="admin-tab-content" style="display:none;">
-                    <div class="glass-card rounded-2xl p-6 max-w-md">
-                        <h3 class="font-bold text-gray-800 mb-2">Admin Settings</h3>
-                        <p class="text-sm text-gray-500 mb-4">Manage your store preferences.</p>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between"><span class="text-sm text-gray-700">Store Name</span><span class="text-sm font-semibold text-gray-900">SWD Store</span></div>
-                            <div class="flex items-center justify-between"><span class="text-sm text-gray-700">Admin Email</span><span class="text-sm font-semibold text-gray-900">developer2962012@gmail.com</span></div>
+                    <div class="glass-card rounded-2xl p-6 max-w-lg">
+                        <h3 class="font-bold text-gray-800 mb-2">⚙️ Store Settings</h3>
+                        <p class="text-sm text-gray-500 mb-4">Update payment information and store preferences.</p>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Payment Address (bKash/Nagad/USDt)</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="admin-payment-address" class="form-input flex-1" placeholder="bKash: 017XXXXXXXX..." />
+                                    <button onclick="savePaymentSettings()" class="btn-primary text-sm px-4 py-2 flex-shrink-0"><i class="fas fa-save"></i> Save</button>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-1">This will update the payment info shown to customers.</p>
+                            </div>
                             <div class="dropdown-divider"></div>
-                            <button onclick="closeAdminPanel()" class="btn-danger text-sm w-full justify-center"><i class="fas fa-times"></i> Close</button>
+                            <div class="flex items-center justify-between"><span class="text-sm text-gray-700">Admin Email</span><span class="text-sm font-semibold text-gray-900">developer2962012@gmail.com</span></div>
+                            <button onclick="closeAdminPanel()" class="btn-danger text-sm w-full justify-center"><i class="fas fa-times"></i> Close Panel</button>
                         </div>
                     </div>
                 </div>
@@ -1293,10 +1239,14 @@
         let isAdmin = false;
         let cart = [];
         let selectedProductId = null;
-        let chatListener = null;
-        let productsListener = null;
-        let ordersListener = null;
-        let chatsListener = null;
+
+        // Unsubscribe functions for listeners
+        let unsubProducts = null;
+        let unsubOrders = null;
+        let unsubChats = null;
+        let unsubMessages = null;
+        let unsubSettings = null;
+
         let adminTab = 'orders';
         let editingProductId = null;
 
@@ -1375,6 +1325,9 @@
         // 6. AUTH STATE
         // ================================================================
         auth.onAuthStateChanged(async (user) => {
+            // Clean up previous listeners on auth change
+            detachAllListeners();
+
             if (user) {
                 currentUser = user;
                 try {
@@ -1399,24 +1352,40 @@
                 loadProducts();
                 $('chat-widget').classList.remove('hidden');
                 listenChat();
-                loadCart();
+                loadCartFromLocal(); // Load cart from localStorage
+                loadPaymentSettings(); // Load payment address
             } else {
                 currentUser = null;
                 currentUserData = null;
                 isAdmin = false;
                 updateUI();
                 $('chat-widget').classList.add('hidden');
-                if (chatListener) { chatListener();
-                    chatListener = null; }
                 closeAdminPanel();
-                cart = [];
+                // Do not clear cart, keep local cart for guest but show sign-in prompt on checkout
                 updateCartUI();
-                loadProducts();
+                loadProducts(); // Reload products (read-only)
+                // Keep cart from local storage if exists, but user can't checkout without sign-in
             }
         });
 
         // ================================================================
-        // 7. UPDATE UI
+        // 7. DETACH LISTENERS (Memory Leak Fix)
+        // ================================================================
+        function detachAllListeners() {
+            if (unsubProducts) { unsubProducts();
+                unsubProducts = null; }
+            if (unsubOrders) { unsubOrders();
+                unsubOrders = null; }
+            if (unsubChats) { unsubChats();
+                unsubChats = null; }
+            if (unsubMessages) { unsubMessages();
+                unsubMessages = null; }
+            if (unsubSettings) { unsubSettings();
+                unsubSettings = null; }
+        }
+
+        // ================================================================
+        // 8. UPDATE UI
         // ================================================================
         function updateUI() {
             const desktopAuth = $('desktop-auth'),
@@ -1483,26 +1452,78 @@
         });
 
         // ================================================================
-        // 8. PRODUCTS
+        // 9. PAYMENT SETTINGS (NEW)
         // ================================================================
-        async function loadProducts() {
+        function loadPaymentSettings() {
+            if (unsubSettings) { unsubSettings();
+                unsubSettings = null; }
+            unsubSettings = db.collection('settings').doc('store').onSnapshot((doc) => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    const addr = data.paymentAddress || 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
+                    $('payment-address').value = addr;
+                    $('admin-payment-address').value = addr;
+                } else {
+                    // Set default if not exists
+                    const defaultAddr = 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
+                    $('payment-address').value = defaultAddr;
+                    $('admin-payment-address').value = defaultAddr;
+                    // Create default doc
+                    db.collection('settings').doc('store').set({ paymentAddress: defaultAddr }, { merge: true });
+                }
+            }, (err) => {
+                console.warn('Payment settings error:', err);
+                $('payment-address').value = 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
+            });
+        }
+
+        async function savePaymentSettings() {
+            if (!isAdmin) { showToast('Admin access required.', 'error'); return; }
+            const addr = $('admin-payment-address').value.trim();
+            if (!addr) { showToast('Address cannot be empty.', 'error'); return; }
+            try {
+                await db.collection('settings').doc('store').set({ paymentAddress: addr }, { merge: true });
+                showToast('Payment settings updated!', 'success');
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+        }
+
+        // ================================================================
+        // 10. PRODUCTS (with Skeleton Loading)
+        // ================================================================
+        function loadProducts() {
             const grid = $('products-grid');
             if (!grid) return;
-            grid.innerHTML =
-                `<div class="col-span-full text-center py-12 text-gray-400"><i class="fas fa-spinner fa-spin text-2xl"></i><p class="mt-2">Loading products...</p></div>`;
-            try {
-                if (productsListener) productsListener();
-                productsListener = db.collection('products').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
-                    if (snapshot.empty) {
-                        grid.innerHTML =
-                            `<div class="col-span-full text-center py-12 text-gray-400"><i class="fas fa-box-open text-3xl"></i><p class="mt-2">No products available yet.</p></div>`;
-                        return;
-                    }
-                    let html = '';
-                    snapshot.forEach((doc) => {
-                        const p = doc.data(),
-                            id = doc.id;
-                        html += `
+            // Show skeleton
+            grid.innerHTML = `
+                ${Array(8).fill(0).map(() => `
+                    <div class="glass-card rounded-2xl overflow-hidden">
+                        <div class="skeleton w-full h-48"></div>
+                        <div class="p-4 space-y-3">
+                            <div class="skeleton h-6 w-3/4"></div>
+                            <div class="skeleton h-4 w-full"></div>
+                            <div class="skeleton h-4 w-2/3"></div>
+                            <div class="flex justify-between mt-4">
+                                <div class="skeleton h-8 w-20"></div>
+                                <div class="skeleton h-10 w-28 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+
+            if (unsubProducts) { unsubProducts();
+                unsubProducts = null; }
+            unsubProducts = db.collection('products').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
+                if (snapshot.empty) {
+                    grid.innerHTML =
+                        `<div class="col-span-full text-center py-12 text-gray-400"><i class="fas fa-box-open text-3xl"></i><p class="mt-2">No products available yet.</p></div>`;
+                    return;
+                }
+                let html = '';
+                snapshot.forEach((doc) => {
+                    const p = doc.data(),
+                        id = doc.id;
+                    html += `
                             <div class="product-card">
                                 ${p.image ? `<img src="${p.image}" alt="${p.name}" class="product-image" onerror="this.style.display='none'" />` : `<div class="product-img-placeholder"><i class="fas fa-image"></i></div>`}
                                 <div class="product-body">
@@ -1518,19 +1539,31 @@
                                 </div>
                             </div>
                         `;
-                    });
-                    grid.innerHTML = html;
-                }, (err) => {
-                    grid.innerHTML =
-                        `<div class="col-span-full text-center py-12 text-red-400"><i class="fas fa-exclamation-circle text-2xl"></i><p class="mt-2">Error: ${err.message}</p></div>`;
                 });
-            } catch (e) { grid.innerHTML =
-                    `<div class="col-span-full text-center py-12 text-red-400"><i class="fas fa-exclamation-circle text-2xl"></i><p class="mt-2">Error loading products.</p></div>`; }
+                grid.innerHTML = html;
+            }, (err) => {
+                grid.innerHTML =
+                    `<div class="col-span-full text-center py-12 text-red-400"><i class="fas fa-exclamation-circle text-2xl"></i><p class="mt-2">Error: ${err.message}</p></div>`;
+            });
         }
 
         // ================================================================
-        // 9. CART
+        // 11. CART (with LocalStorage Persistence)
         // ================================================================
+        function saveCartToLocal() {
+            localStorage.setItem('swd_cart', JSON.stringify(cart));
+        }
+
+        function loadCartFromLocal() {
+            const stored = localStorage.getItem('swd_cart');
+            if (stored) {
+                try { cart = JSON.parse(stored); } catch (e) { cart = []; }
+            } else {
+                cart = [];
+            }
+            updateCartUI();
+        }
+
         function addToCart(productId) {
             if (!currentUser) { showToast('Please sign in.', 'error');
                 openModal('auth-modal'); return; }
@@ -1540,6 +1573,7 @@
                     const existing = cart.find(item => item.id === productId);
                     if (existing) existing.qty += 1;
                     else cart.push({ id: productId, name: p.name, price: p.price, image: p.image || '', qty: 1 });
+                    saveCartToLocal();
                     updateCartUI();
                     showToast(`${p.name} added to cart!`, 'success');
                 } else showToast('Product not found.', 'error');
@@ -1548,6 +1582,7 @@
 
         function removeFromCart(productId) {
             cart = cart.filter(item => item.id !== productId);
+            saveCartToLocal();
             updateCartUI();
             showToast('Removed from cart.', 'info');
         }
@@ -1566,19 +1601,16 @@
             cart.forEach(item => {
                 total += item.price * item.qty;
                 html += `
-                    <div class="cart-item">
-                        ${item.image ? `<img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'" />` : `<div style="width:50px;height:50px;background:#e8ecf0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8e8e93;"><i class="fas fa-image"></i></div>`}
-                        <div class="item-details"><div class="item-name">${item.name}</div><div class="item-price">$${item.price.toFixed(2)} × ${item.qty}</div></div>
-                        <button onclick="removeFromCart('${item.id}')" class="item-remove"><i class="fas fa-trash-alt"></i></button>
-                    </div>
-                `;
+                        <div class="cart-item">
+                            ${item.image ? `<img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'" />` : `<div style="width:50px;height:50px;background:#e8ecf0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8e8e93;"><i class="fas fa-image"></i></div>`}
+                            <div class="item-details"><div class="item-name">${item.name}</div><div class="item-price">$${item.price.toFixed(2)} × ${item.qty}</div></div>
+                            <button onclick="removeFromCart('${item.id}')" class="item-remove"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    `;
             });
             items.innerHTML = html;
             totalEl.textContent = '$' + total.toFixed(2);
         }
-
-        function loadCart() { cart = [];
-            updateCartUI(); }
 
         function toggleCart() {
             const drawer = $('cart-drawer'),
@@ -1595,20 +1627,20 @@
             document.body.style.overflow = ''; }
 
         function checkoutCart() {
+            if (!currentUser) { showToast('Please sign in to checkout.', 'error');
+                openModal('auth-modal'); return; }
             if (cart.length === 0) { showToast('Cart is empty.', 'error'); return; }
             const first = cart[0];
-            selectedProductId = first.id;
             const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
             $('buy-product-title').textContent = first.name + (cart.length > 1 ? ` (+${cart.length-1} more)` : '');
             $('buy-product-price').textContent = '$' + total.toFixed(2);
-            $('payment-address').value = 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
             $('transaction-id').value = '';
             closeCart();
             openModal('buy-modal');
         }
 
         // ================================================================
-        // 10. PLACE ORDER
+        // 12. PLACE ORDER
         // ================================================================
         async function placeOrder() {
             if (!currentUser || cart.length === 0) { showToast('Cart is empty.', 'error'); return; }
@@ -1619,22 +1651,26 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
             try {
                 const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+                const productNames = cart.map(i => i.name).join(', ');
+                const productIds = cart.map(i => i.id);
+
                 await db.collection('orders').add({
                     userId: currentUser.uid,
                     userEmail: currentUser.email,
                     userName: currentUserData?.name || 'User',
-                    productId: 'cart-order',
-                    productName: cart.map(i => i.name).join(', '),
+                    productIds: productIds,
+                    productName: productNames,
                     productPrice: total,
                     transactionId: txid,
                     status: 'pending',
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                     paymentMethod: 'manual',
-                    items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty }))
+                    items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty, id: i.id }))
                 });
                 showToast('Order placed! Awaiting confirmation.', 'success');
                 closeModal('buy-modal');
                 cart = [];
+                saveCartToLocal();
                 updateCartUI();
                 $('transaction-id').value = '';
                 closeCart();
@@ -1652,7 +1688,53 @@
         }
 
         // ================================================================
-        // 11. ADMIN PANEL
+        // 13. USER ORDERS (New Modal)
+        // ================================================================
+        function viewOrders() {
+            if (!currentUser) { showToast('Please sign in.', 'error'); return; }
+            openModal('orders-modal');
+            const container = $('user-orders-list');
+            container.innerHTML = `<p class="text-gray-400 text-center py-4"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>`;
+
+            db.collection('orders').where('userId', '==', currentUser.uid).orderBy('createdAt', 'desc').get().then((snapshot) => {
+                if (snapshot.empty) {
+                    container.innerHTML =
+                        `<div class="text-center py-8 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p class="mt-2">You have no orders yet.</p></div>`;
+                    return;
+                }
+                let html = '';
+                snapshot.forEach((doc) => {
+                    const o = doc.data();
+                    const statusClass = o.status || 'pending';
+                    html += `
+                            <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-semibold text-gray-800">${o.productName || 'Product'}</span>
+                                    <span class="text-xs text-gray-400 ml-2">#${doc.id.slice(0,8)}</span>
+                                    <div class="text-sm text-gray-500">$${(o.productPrice || 0).toFixed(2)}</div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="order-status-badge ${statusClass}">${statusClass.toUpperCase()}</span>
+                                    <div class="text-xs text-gray-400 mt-1">${o.createdAt?.toDate?.()?.toLocaleDateString() || 'N/A'}</div>
+                                </div>
+                            </div>
+                        `;
+                });
+                container.innerHTML = html;
+            }).catch((err) => {
+                container.innerHTML = `<p class="text-red-400">Error: ${err.message}</p>`;
+            });
+        }
+
+        function viewProfile() {
+            if (!currentUser) { showToast('Please sign in.', 'error'); return; }
+            showToast(`👤 ${currentUserData?.name || currentUser.displayName || 'User'} · ${currentUser.email}`, 'info', 4000);
+        }
+
+        function viewSettings() { showToast('⚙️ Settings coming soon.', 'info', 4000); }
+
+        // ================================================================
+        // 14. ADMIN PANEL
         // ================================================================
         function openAdminPanel() {
             if (!isAdmin) { showToast('Admin access required.', 'error'); return; }
@@ -1664,6 +1746,11 @@
         function closeAdminPanel() {
             $('admin-panel').classList.remove('open');
             document.body.style.overflow = '';
+            // Detach admin listeners when closing
+            if (unsubOrders) { unsubOrders();
+                unsubOrders = null; }
+            if (unsubChats) { unsubChats();
+                unsubChats = null; }
         }
 
         function switchAdminTab(tab) {
@@ -1678,19 +1765,26 @@
             if (target) target.style.display = 'block';
             document.querySelectorAll('.admin-sidebar .nav-link').forEach(el => el.classList.remove('active'));
             document.querySelector(`.admin-sidebar .nav-link[data-tab="${tab}"]`)?.classList.add('active');
+
+            // Detach previous admin listeners
+            if (unsubOrders) { unsubOrders();
+                unsubOrders = null; }
+            if (unsubChats) { unsubChats();
+                unsubChats = null; }
+
             if (tab === 'orders') loadAdminOrders();
             if (tab === 'products') loadAdminProducts();
             if (tab === 'chats') loadAdminChats();
+            // settings tab is static, no listener needed
         }
 
         // ================================================================
-        // 12. ADMIN: ORDERS
+        // 15. ADMIN: ORDERS
         // ================================================================
         function loadAdminOrders() {
             const container = $('admin-orders-list');
             container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>`;
-            if (ordersListener) ordersListener();
-            ordersListener = db.collection('orders').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
+            unsubOrders = db.collection('orders').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
                 if (snapshot.empty) {
                     container.innerHTML =
                         `<div class="text-center py-8 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p class="mt-2">No orders yet.</p></div>`;
@@ -1704,30 +1798,30 @@
                         shipped: 'bg-indigo-100 text-indigo-700', delivered: 'bg-green-100 text-green-700' };
                     const sc = statusColors[o.status] || 'bg-gray-100 text-gray-700';
                     html += `
-                        <div class="glass-card rounded-2xl p-5">
-                            <div class="flex flex-wrap items-start justify-between gap-2">
-                                <div>
-                                    <span class="font-semibold text-gray-800">${o.productName || 'Product'}</span>
-                                    <span class="text-sm text-gray-500 ml-2">#${id.slice(0,8)}</span>
-                                    <div class="text-sm text-gray-500">${o.userName || o.userEmail || 'Unknown'}</div>
-                                    <div class="text-sm text-gray-500">TX: ${o.transactionId || 'N/A'}</div>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-lg font-bold text-gray-900">$${(o.productPrice || 0).toFixed(2)}</span>
-                                    <div class="mt-1">
-                                        <select onchange="updateOrderStatus('${id}', this.value)" class="text-sm border rounded-full px-3 py-1 bg-white">
-                                            <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
-                                            <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
-                                            <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>Shipped</option>
-                                            <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
-                                        </select>
+                            <div class="glass-card rounded-2xl p-5">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <span class="font-semibold text-gray-800">${o.productName || 'Product'}</span>
+                                        <span class="text-sm text-gray-500 ml-2">#${id.slice(0,8)}</span>
+                                        <div class="text-sm text-gray-500">${o.userName || o.userEmail || 'Unknown'}</div>
+                                        <div class="text-sm text-gray-500">TX: ${o.transactionId || 'N/A'}</div>
                                     </div>
-                                    <span class="inline-block text-xs px-2 py-0.5 rounded-full ${sc} mt-1">${o.status || 'pending'}</span>
+                                    <div class="text-right">
+                                        <span class="text-lg font-bold text-gray-900">$${(o.productPrice || 0).toFixed(2)}</span>
+                                        <div class="mt-1">
+                                            <select onchange="updateOrderStatus('${id}', this.value)" class="text-sm border rounded-full px-3 py-1 bg-white">
+                                                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                                <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                                <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                                                <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                            </select>
+                                        </div>
+                                        <span class="inline-block text-xs px-2 py-0.5 rounded-full ${sc} mt-1">${o.status || 'pending'}</span>
+                                    </div>
                                 </div>
+                                <div class="text-xs text-gray-400 mt-2">${o.createdAt?.toDate?.()?.toLocaleString() || 'Just now'}</div>
                             </div>
-                            <div class="text-xs text-gray-400 mt-2">${o.createdAt?.toDate?.()?.toLocaleString() || 'Just now'}</div>
-                        </div>
-                    `;
+                        `;
                 });
                 container.innerHTML = html;
             }, (err) => { container.innerHTML = `<p class="text-red-400">Error: ${err.message}</p>`; });
@@ -1739,11 +1833,12 @@
         }
 
         // ================================================================
-        // 13. ADMIN: PRODUCTS
+        // 16. ADMIN: PRODUCTS
         // ================================================================
         function loadAdminProducts() {
             const container = $('admin-products-list');
             container.innerHTML = `<p class="text-gray-500 col-span-full"><i class="fas fa-spinner fa-spin"></i> Loading products...</p>`;
+            // Use .get() instead of onSnapshot for admin to reduce listeners, but we can refresh manually
             db.collection('products').orderBy('createdAt', 'desc').get().then((snapshot) => {
                 if (snapshot.empty) {
                     container.innerHTML =
@@ -1755,21 +1850,21 @@
                     const p = doc.data(),
                         id = doc.id;
                     html += `
-                        <div class="glass-card rounded-2xl p-4 flex flex-col">
-                            <div class="flex items-start gap-3">
-                                ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-16 h-16 rounded-lg object-cover" onerror="this.style.display='none'" />` : `<div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-image"></i></div>`}
-                                <div class="flex-1 min-w-0">
-                                    <h4 class="font-bold text-gray-800">${p.name || 'Unnamed'}</h4>
-                                    <p class="text-sm text-gray-500 truncate">${p.description || ''}</p>
-                                    <span class="text-sm font-bold text-blue-600">$${(p.price || 0).toFixed(2)}</span>
+                            <div class="glass-card rounded-2xl p-4 flex flex-col">
+                                <div class="flex items-start gap-3">
+                                    ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-16 h-16 rounded-lg object-cover" onerror="this.style.display='none'" />` : `<div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-image"></i></div>`}
+                                    <div class="flex-1 min-w-0">
+                                        <h4 class="font-bold text-gray-800">${p.name || 'Unnamed'}</h4>
+                                        <p class="text-sm text-gray-500 truncate">${p.description || ''}</p>
+                                        <span class="text-sm font-bold text-blue-600">$${(p.price || 0).toFixed(2)}</span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2 mt-3">
+                                    <button onclick="editProduct('${id}')" class="btn-outline text-sm py-1 px-3"><i class="fas fa-edit"></i> Edit</button>
+                                    <button onclick="deleteProduct('${id}')" class="btn-danger text-sm py-1 px-3"><i class="fas fa-trash"></i> Delete</button>
                                 </div>
                             </div>
-                            <div class="flex gap-2 mt-3">
-                                <button onclick="editProduct('${id}')" class="btn-outline text-sm py-1 px-3"><i class="fas fa-edit"></i> Edit</button>
-                                <button onclick="deleteProduct('${id}')" class="btn-danger text-sm py-1 px-3"><i class="fas fa-trash"></i> Delete</button>
-                            </div>
-                        </div>
-                    `;
+                        `;
                 });
                 container.innerHTML = html;
             }).catch((err) => { container.innerHTML = `<p class="text-red-400 col-span-full">Error: ${err.message}</p>`; });
@@ -1780,7 +1875,7 @@
             form.style.display = 'block';
             form.scrollIntoView({ behavior: 'smooth' });
             editingProductId = null;
-            $('product-form-element')?.reset();
+            document.getElementById('add-product-form-element').reset();
             document.querySelector('#add-product-form h4').textContent = 'Add New Product';
         }
 
@@ -1838,13 +1933,12 @@
         }
 
         // ================================================================
-        // 14. ADMIN: CHATS
+        // 17. ADMIN: CHATS
         // ================================================================
         function loadAdminChats() {
             const container = $('admin-chats-list');
             container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading messages...</p>`;
-            if (chatsListener) chatsListener();
-            chatsListener = db.collection('chats').orderBy('timestamp', 'desc').limit(100).onSnapshot((snapshot) => {
+            unsubChats = db.collection('chats').orderBy('timestamp', 'desc').limit(100).onSnapshot((snapshot) => {
                 if (snapshot.empty) {
                     container.innerHTML =
                         `<div class="text-center py-8 text-gray-400"><i class="fas fa-comment-slash text-3xl"></i><p class="mt-2">No messages yet.</p></div>`;
@@ -1859,20 +1953,20 @@
                     const isUser = m.role === 'user';
                     const time = m.timestamp?.toDate?.()?.toLocaleString() || 'Just now';
                     html += `
-                        <div class="glass-card rounded-2xl p-4 ${isUser ? 'border-l-4 border-blue-400' : 'border-l-4 border-emerald-400'}">
-                            <div class="flex items-start justify-between">
-                                <div>
-                                    <span class="font-semibold text-gray-800">${m.name || 'User'}</span>
-                                    <span class="text-xs text-gray-400 ml-2">${m.email || ''}</span>
-                                    <span class="text-xs ${isUser ? 'text-blue-500' : 'text-emerald-500'} ml-2">${isUser ? 'User' : 'Admin'}</span>
+                            <div class="glass-card rounded-2xl p-4 ${isUser ? 'border-l-4 border-blue-400' : 'border-l-4 border-emerald-400'}">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <span class="font-semibold text-gray-800">${m.name || 'User'}</span>
+                                        <span class="text-xs text-gray-400 ml-2">${m.email || ''}</span>
+                                        <span class="text-xs ${isUser ? 'text-blue-500' : 'text-emerald-500'} ml-2">${isUser ? 'User' : 'Admin'}</span>
+                                    </div>
+                                    <span class="text-xs text-gray-400">${time}</span>
                                 </div>
-                                <span class="text-xs text-gray-400">${time}</span>
+                                <p class="text-gray-700 mt-1">${m.text || ''}</p>
+                                ${m.reply ? `<div class="mt-2 text-sm bg-gray-50 p-2 rounded-lg text-gray-600 border border-gray-200"><i class="fas fa-reply text-gray-400"></i> ${m.reply}</div>` : ''}
+                                ${!m.reply && isUser ? `<button onclick="replyToChat('${m.id}')" class="text-xs text-blue-500 mt-2 hover:underline">Reply</button>` : ''}
                             </div>
-                            <p class="text-gray-700 mt-1">${m.text || ''}</p>
-                            ${m.reply ? `<div class="mt-2 text-sm bg-gray-50 p-2 rounded-lg text-gray-600 border border-gray-200"><i class="fas fa-reply text-gray-400"></i> ${m.reply}</div>` : ''}
-                            ${!m.reply && isUser ? `<button onclick="replyToChat('${m.id}')" class="text-xs text-blue-500 mt-2 hover:underline">Reply</button>` : ''}
-                        </div>
-                    `;
+                        `;
                 });
                 container.innerHTML = html || '<p class="text-gray-400">No messages.</p>';
             }, (err) => { container.innerHTML = `<p class="text-red-400">Error: ${err.message}</p>`; });
@@ -1889,7 +1983,7 @@
         }
 
         // ================================================================
-        // 15. CHAT WIDGET (User)
+        // 18. CHAT WIDGET (User)
         // ================================================================
         function toggleChat() {
             const box = $('chat-box');
@@ -1899,8 +1993,9 @@
         }
 
         function listenChat() {
-            if (chatListener) chatListener();
-            chatListener = db.collection('chats').orderBy('timestamp', 'asc').limit(100).onSnapshot((snapshot) => {
+            if (unsubMessages) { unsubMessages();
+                unsubMessages = null; }
+            unsubMessages = db.collection('chats').orderBy('timestamp', 'asc').limit(100).onSnapshot((snapshot) => {
                 const container = $('chat-messages');
                 if (!container) return;
                 if (!currentUser) { container.innerHTML =
@@ -1909,16 +2004,16 @@
                 snapshot.forEach((doc) => {
                     const m = doc.data();
                     const isUser = m.userId === currentUser.uid;
-                    const isAdmin = m.role === 'admin';
-                    const cls = isAdmin ? 'admin' : 'user';
+                    const isAdminMsg = m.role === 'admin';
+                    const cls = isAdminMsg ? 'admin' : 'user';
                     const time = m.timestamp?.toDate?.()?.toLocaleTimeString() || '';
                     html += `
-                        <div class="chat-message ${cls}">
-                            ${m.text || ''}
-                            ${m.reply ? `<div style="font-size:0.8rem;opacity:0.7;margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><i class="fas fa-reply"></i> ${m.reply}</div>` : ''}
-                            <span class="msg-time">${time}</span>
-                        </div>
-                    `;
+                            <div class="chat-message ${cls}">
+                                ${m.text || ''}
+                                ${m.reply ? `<div style="font-size:0.8rem;opacity:0.7;margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><i class="fas fa-reply"></i> ${m.reply}</div>` : ''}
+                                <span class="msg-time">${time}</span>
+                            </div>
+                        `;
                 });
                 if (!html) html = `<div class="chat-message admin">Welcome! How can we help?</div>`;
                 container.innerHTML = html;
@@ -1948,28 +2043,7 @@
         $('chat-input').addEventListener('keydown', function(e) { if (e.key === 'Enter') sendChatMessage(); });
 
         // ================================================================
-        // 16. USER VIEWS
-        // ================================================================
-        function viewProfile() {
-            if (!currentUser) { showToast('Please sign in.', 'error'); return; }
-            showToast(`👤 ${currentUserData?.name || currentUser.displayName || 'User'} · ${currentUser.email}`, 'info', 4000);
-        }
-
-        function viewOrders() {
-            if (!currentUser) { showToast('Please sign in.', 'error'); return; }
-            db.collection('orders').where('userId', '==', currentUser.uid).orderBy('createdAt', 'desc').get().then((snapshot) => {
-                if (snapshot.empty) { showToast('📦 You have no orders yet.', 'info', 4000); return; }
-                let msg = '📦 Your Orders:\n';
-                snapshot.forEach((doc) => { const o = doc.data();
-                    msg += `\n• ${o.productName || 'Product'} — $${(o.productPrice || 0).toFixed(2)} (${o.status || 'pending'})`; });
-                showToast(msg, 'info', 6000);
-            }).catch(() => showToast('Error loading orders.', 'error'));
-        }
-
-        function viewSettings() { showToast('⚙️ Settings coming soon.', 'info', 4000); }
-
-        // ================================================================
-        // 17. MOBILE MENU
+        // 19. MOBILE MENU
         // ================================================================
         const menuToggle = $('menu-toggle'),
             mobileMenu = $('mobile-menu');
@@ -1987,7 +2061,7 @@
         }
 
         // ================================================================
-        // 18. SCROLL SHADOW
+        // 20. SCROLL SHADOW & REVEAL
         // ================================================================
         const nav = document.querySelector('nav');
         window.addEventListener('scroll', function() {
@@ -1996,9 +2070,6 @@
         });
         window.dispatchEvent(new Event('scroll'));
 
-        // ================================================================
-        // 19. SCROLL REVEAL
-        // ================================================================
         document.querySelectorAll('.reveal').forEach(el => {
             new IntersectionObserver((entries) => {
                 entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add(
@@ -2007,7 +2078,7 @@
         });
 
         // ================================================================
-        // 20. KEYBOARD SHORTCUT
+        // 21. KEYBOARD SHORTCUT
         // ================================================================
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
@@ -2021,7 +2092,7 @@
         });
 
         // ================================================================
-        // 21. DOUBLE-CLICK LOGO FOR ADMIN
+        // 22. DOUBLE-CLICK LOGO FOR ADMIN
         // ================================================================
         document.querySelector('.nav-glass .text-xl')?.addEventListener('dblclick', function() {
             if (currentUser) openAdminPanel();
@@ -2029,13 +2100,15 @@
         });
 
         // ================================================================
-        // 22. INIT
+        // 23. INIT
         // ================================================================
+        loadCartFromLocal();
         loadProducts();
 
-        console.log('🚀 SWD Store loaded!');
-        console.log('🔑 Admin: developer2962012@gmail.com / iloveAllah143@');
-        console.log('💡 Admin panel: click "Admin" in profile dropdown');
+        console.log('🚀 SWD Store (Improved) loaded!');
+        console.log('🔑 Admin: developer2962012@gmail.com');
+        console.log('💡 Admin panel: click "Admin" in profile dropdown or double-click logo');
+        console.log('✅ Improvements: Persistent Cart, Orders Modal, Dynamic Payment, Listener Cleanup, Skeleton Loading');
     </script>
 
 </body>
