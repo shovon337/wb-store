@@ -21,7 +21,6 @@
             <div class="glass-card p-6 rounded-2xl"><i class="fas fa-comments text-purple-500 text-3xl"></i><h3 class="font-bold text-xl">Chats</h3><p id="admin-chat-count" class="text-2xl font-black text-gray-800">0</p></div>
         </div>
 
-        <!-- Tabs -->
         <div class="mt-10 flex flex-wrap gap-2 border-b border-gray-200 pb-2">
             <button onclick="switchTab('orders')" id="tab-orders" class="px-4 py-2 rounded-t-lg font-semibold text-blue-600 border-b-2 border-blue-600">Orders</button>
             <button onclick="switchTab('products')" id="tab-products" class="px-4 py-2 rounded-t-lg font-semibold text-gray-600 hover:text-blue-600">Products</button>
@@ -29,12 +28,10 @@
             <button onclick="switchTab('settings')" id="tab-settings" class="px-4 py-2 rounded-t-lg font-semibold text-gray-600 hover:text-blue-600">Settings</button>
         </div>
 
-        <!-- Orders Tab -->
         <div id="panel-orders" class="mt-6">
             <div id="admin-orders-list" class="space-y-4"><p class="text-gray-500">Loading orders...</p></div>
         </div>
 
-        <!-- Products Tab -->
         <div id="panel-products" class="mt-6 hidden">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-semibold text-gray-800">Manage Products</h3>
@@ -56,12 +53,10 @@
             </div>
         </div>
 
-        <!-- Chats Tab -->
         <div id="panel-chats" class="mt-6 hidden">
             <div id="admin-chats-list" class="space-y-4"><p class="text-gray-500">Loading conversations...</p></div>
         </div>
 
-        <!-- Settings Tab -->
         <div id="panel-settings" class="mt-6 hidden">
             <div class="glass-card rounded-2xl p-6 max-w-lg">
                 <h3 class="font-bold text-gray-800 mb-2">⚙️ Store Settings</h3>
@@ -84,12 +79,8 @@
     <script type="module">
         import { auth, db } from './js/firebase-init.js';
         import { renderNavbar } from './js/navbar.js';
-        import { initAuthState, isAdmin, currentUser, currentUserData } from './js/state.js';
+        import { initAuthState, isAdmin, currentUser } from './js/state.js';
         import { showToast } from './js/utils.js';
-        import { 
-            collection, getCountFromServer, getDocs, doc, updateDoc, deleteDoc, addDoc, serverTimestamp,
-            query, orderBy, onSnapshot, where 
-        } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
 
         renderNavbar();
 
@@ -101,19 +92,16 @@
             if (!currentUser) { window.location.href = 'auth.html'; return; }
             if (!isAdmin) { showToast('Access denied. Admins only.', 'error'); window.location.href = 'index.html'; return; }
             
-            // কাউন্ট লোড
-            const ordersSnap = await getCountFromServer(collection(db, 'orders'));
-            const prodSnap = await getCountFromServer(collection(db, 'products'));
-            const chatSnap = await getCountFromServer(collection(db, 'chats'));
-            document.getElementById('admin-order-count').textContent = ordersSnap.data().count;
-            document.getElementById('admin-product-count').textContent = prodSnap.data().count;
-            document.getElementById('admin-chat-count').textContent = chatSnap.data().count;
+            const ordersSnap = await db.collection('orders').get();
+            const prodSnap = await db.collection('products').get();
+            const chatSnap = await db.collection('chats').get();
+            document.getElementById('admin-order-count').textContent = ordersSnap.size;
+            document.getElementById('admin-product-count').textContent = prodSnap.size;
+            document.getElementById('admin-chat-count').textContent = chatSnap.size;
 
-            // ডিফল্ট ট্যাব
             switchTab('orders');
         });
 
-        // Tab Switching
         window.switchTab = function(tab) {
             document.querySelectorAll('[id^="panel-"]').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('[id^="tab-"]').forEach(el => {
@@ -131,68 +119,68 @@
             else if (tab === 'settings') loadPaymentSettings();
         };
 
-        // ===== ORDERS =====
         function loadAdminOrders() {
             const container = document.getElementById('admin-orders-list');
             container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>`;
             if (unsubOrders) { unsubOrders(); unsubOrders = null; }
-            unsubOrders = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), (snapshot) => {
-                if (snapshot.empty) {
-                    container.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p>No orders yet.</p></div>`;
-                    return;
-                }
-                let html = '';
-                snapshot.forEach((doc) => {
-                    const o = doc.data();
-                    const id = doc.id;
-                    const status = o.status || 'pending';
-                    html += `
-                        <div class="glass-card rounded-2xl p-5">
-                            <div class="flex flex-wrap items-start justify-between gap-2">
-                                <div>
-                                    <span class="font-semibold text-gray-800">${o.productName || 'Product'}</span>
-                                    <span class="text-sm text-gray-500 ml-2">#${id.slice(0,8)}</span>
-                                    <div class="text-sm text-gray-500">${o.userName || o.userEmail || 'Unknown'}</div>
-                                    <div class="text-sm text-gray-500">TX: ${o.transactionId || 'N/A'}</div>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-lg font-bold text-gray-900">$${(o.productPrice || 0).toFixed(2)}</span>
-                                    <div class="mt-1">
-                                        <select onchange="window.updateOrderStatus('${id}', this.value)" class="text-sm border rounded-full px-3 py-1 bg-white">
-                                            <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
-                                            <option value="confirmed" ${status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
-                                            <option value="shipped" ${status === 'shipped' ? 'selected' : ''}>Shipped</option>
-                                            <option value="delivered" ${status === 'delivered' ? 'selected' : ''}>Delivered</option>
-                                        </select>
+            unsubOrders = db.collection('orders')
+                .orderBy('createdAt', 'desc')
+                .onSnapshot((snapshot) => {
+                    if (snapshot.empty) {
+                        container.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p>No orders yet.</p></div>`;
+                        return;
+                    }
+                    let html = '';
+                    snapshot.forEach((doc) => {
+                        const o = doc.data();
+                        const id = doc.id;
+                        const status = o.status || 'pending';
+                        html += `
+                            <div class="glass-card rounded-2xl p-5">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <span class="font-semibold text-gray-800">${o.productName || 'Product'}</span>
+                                        <span class="text-sm text-gray-500 ml-2">#${id.slice(0,8)}</span>
+                                        <div class="text-sm text-gray-500">${o.userName || o.userEmail || 'Unknown'}</div>
+                                        <div class="text-sm text-gray-500">TX: ${o.transactionId || 'N/A'}</div>
                                     </div>
-                                    <span class="order-status-badge ${status} mt-1 inline-block">${status.toUpperCase()}</span>
+                                    <div class="text-right">
+                                        <span class="text-lg font-bold text-gray-900">$${(o.productPrice || 0).toFixed(2)}</span>
+                                        <div class="mt-1">
+                                            <select onchange="window.updateOrderStatus('${id}', this.value)" class="text-sm border rounded-full px-3 py-1 bg-white">
+                                                <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
+                                                <option value="confirmed" ${status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                                <option value="shipped" ${status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                                                <option value="delivered" ${status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                            </select>
+                                        </div>
+                                        <span class="order-status-badge ${status} mt-1 inline-block">${status.toUpperCase()}</span>
+                                    </div>
                                 </div>
+                                <div class="text-xs text-gray-400 mt-2">${o.createdAt?.toDate?.()?.toLocaleString() || 'Just now'}</div>
                             </div>
-                            <div class="text-xs text-gray-400 mt-2">${o.createdAt?.toDate?.()?.toLocaleString() || 'Just now'}</div>
-                        </div>
-                    `;
+                        `;
+                    });
+                    container.innerHTML = html;
                 });
-                container.innerHTML = html;
-            });
         }
 
         window.updateOrderStatus = async function(orderId, status) {
-            try { await updateDoc(doc(db, 'orders', orderId), { status });
+            try { await db.collection('orders').doc(orderId).update({ status });
                 showToast('Order status updated!', 'success'); } catch (err) { showToast('Error: ' + err.message, 'error'); }
         };
 
-        // ===== PRODUCTS =====
         async function loadAdminProducts() {
             const container = document.getElementById('admin-products-list');
             container.innerHTML = `<p class="text-gray-500 col-span-full"><i class="fas fa-spinner fa-spin"></i> Loading products...</p>`;
             try {
-                const snap = await getDocs(query(collection(db, 'products'), orderBy('createdAt', 'desc')));
-                if (snap.empty) {
+                const snapshot = await db.collection('products').orderBy('createdAt', 'desc').get();
+                if (snapshot.empty) {
                     container.innerHTML = `<div class="col-span-full text-center py-8 text-gray-400"><i class="fas fa-box-open text-3xl"></i><p>No products.</p></div>`;
                     return;
                 }
                 let html = '';
-                snap.forEach((doc) => {
+                snapshot.forEach((doc) => {
                     const p = doc.data();
                     const id = doc.id;
                     html += `
@@ -217,9 +205,8 @@
         }
 
         window.showAddProductForm = function() {
-            const form = document.getElementById('add-product-form');
-            form.style.display = 'block';
-            form.scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('add-product-form').style.display = 'block';
+            document.getElementById('add-product-form').scrollIntoView({ behavior: 'smooth' });
             editingProductId = null;
             document.getElementById('product-form').reset();
             document.getElementById('form-title').textContent = 'Add New Product';
@@ -239,14 +226,14 @@
             const category = document.getElementById('prod-category').value.trim();
             if (!name || !price) { showToast('Name and price required.', 'error'); return; }
             try {
-                const data = { name, description: desc || '', price, image: image || '', category: category || 'General', updatedAt: serverTimestamp() };
+                const data = { name, description: desc || '', price, image: image || '', category: category || 'General', updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
                 if (editingProductId) {
-                    await updateDoc(doc(db, 'products', editingProductId), data);
+                    await db.collection('products').doc(editingProductId).update(data);
                     showToast('Product updated!', 'success');
                     editingProductId = null;
                 } else {
-                    data.createdAt = serverTimestamp();
-                    await addDoc(collection(db, 'products'), data);
+                    data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection('products').add(data);
                     showToast('Product added!', 'success');
                 }
                 hideAddProductForm();
@@ -256,8 +243,8 @@
 
         window.editProduct = async function(productId) {
             try {
-                const docSnap = await getDoc(doc(db, 'products', productId));
-                if (!docSnap.exists()) { showToast('Product not found.', 'error'); return; }
+                const docSnap = await db.collection('products').doc(productId).get();
+                if (!docSnap.exists) { showToast('Product not found.', 'error'); return; }
                 const p = docSnap.data();
                 editingProductId = productId;
                 document.getElementById('prod-name').value = p.name || '';
@@ -273,62 +260,63 @@
 
         window.deleteProduct = async function(productId) {
             if (!confirm('Delete this product?')) return;
-            try { await deleteDoc(doc(db, 'products', productId));
+            try { await db.collection('products').doc(productId).delete();
                 showToast('Product deleted.', 'info');
                 loadAdminProducts(); } catch (err) { showToast('Error: ' + err.message, 'error'); }
         };
 
-        // ===== CHATS =====
         function loadAdminChats() {
             const container = document.getElementById('admin-chats-list');
             container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading messages...</p>`;
             if (unsubChats) { unsubChats(); unsubChats = null; }
-            unsubChats = onSnapshot(query(collection(db, 'chats'), orderBy('timestamp', 'desc'), limit(100)), (snapshot) => {
-                if (snapshot.empty) {
-                    container.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fas fa-comment-slash text-3xl"></i><p>No messages yet.</p></div>`;
-                    return;
-                }
-                let html = '';
-                const msgs = [];
-                snapshot.forEach((doc) => { const m = doc.data(); msgs.push({ id: doc.id, ...m }); });
-                msgs.reverse();
-                msgs.forEach((m) => {
-                    const isUser = m.role === 'user';
-                    const time = m.timestamp?.toDate?.()?.toLocaleString() || 'Just now';
-                    html += `
-                        <div class="glass-card rounded-2xl p-4 ${isUser ? 'border-l-4 border-blue-400' : 'border-l-4 border-emerald-400'}">
-                            <div class="flex items-start justify-between">
-                                <div>
-                                    <span class="font-semibold text-gray-800">${m.name || 'User'}</span>
-                                    <span class="text-xs text-gray-400 ml-2">${m.email || ''}</span>
-                                    <span class="text-xs ${isUser ? 'text-blue-500' : 'text-emerald-500'} ml-2">${isUser ? 'User' : 'Admin'}</span>
+            unsubChats = db.collection('chats')
+                .orderBy('timestamp', 'desc')
+                .limit(100)
+                .onSnapshot((snapshot) => {
+                    if (snapshot.empty) {
+                        container.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fas fa-comment-slash text-3xl"></i><p>No messages yet.</p></div>`;
+                        return;
+                    }
+                    let html = '';
+                    const msgs = [];
+                    snapshot.forEach((doc) => { const m = doc.data(); msgs.push({ id: doc.id, ...m }); });
+                    msgs.reverse();
+                    msgs.forEach((m) => {
+                        const isUser = m.role === 'user';
+                        const time = m.timestamp?.toDate?.()?.toLocaleString() || 'Just now';
+                        html += `
+                            <div class="glass-card rounded-2xl p-4 ${isUser ? 'border-l-4 border-blue-400' : 'border-l-4 border-emerald-400'}">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <span class="font-semibold text-gray-800">${m.name || 'User'}</span>
+                                        <span class="text-xs text-gray-400 ml-2">${m.email || ''}</span>
+                                        <span class="text-xs ${isUser ? 'text-blue-500' : 'text-emerald-500'} ml-2">${isUser ? 'User' : 'Admin'}</span>
+                                    </div>
+                                    <span class="text-xs text-gray-400">${time}</span>
                                 </div>
-                                <span class="text-xs text-gray-400">${time}</span>
+                                <p class="text-gray-700 mt-1">${m.text || ''}</p>
+                                ${m.reply ? `<div class="mt-2 text-sm bg-gray-50 p-2 rounded-lg text-gray-600 border border-gray-200"><i class="fas fa-reply text-gray-400"></i> ${m.reply}</div>` : ''}
+                                ${!m.reply && isUser ? `<button onclick="replyToChat('${m.id}')" class="text-xs text-blue-500 mt-2 hover:underline">Reply</button>` : ''}
                             </div>
-                            <p class="text-gray-700 mt-1">${m.text || ''}</p>
-                            ${m.reply ? `<div class="mt-2 text-sm bg-gray-50 p-2 rounded-lg text-gray-600 border border-gray-200"><i class="fas fa-reply text-gray-400"></i> ${m.reply}</div>` : ''}
-                            ${!m.reply && isUser ? `<button onclick="replyToChat('${m.id}')" class="text-xs text-blue-500 mt-2 hover:underline">Reply</button>` : ''}
-                        </div>
-                    `;
+                        `;
+                    });
+                    container.innerHTML = html || '<p class="text-gray-400">No messages.</p>';
                 });
-                container.innerHTML = html || '<p class="text-gray-400">No messages.</p>';
-            });
         }
 
         window.replyToChat = async function(messageId) {
             const reply = prompt('Enter your reply:');
             if (!reply) return;
             try {
-                await updateDoc(doc(db, 'chats', messageId), { reply, repliedAt: serverTimestamp() });
+                await db.collection('chats').doc(messageId).update({ reply, repliedAt: firebase.firestore.FieldValue.serverTimestamp() });
                 showToast('Reply sent!', 'success');
             } catch (err) { showToast('Error: ' + err.message, 'error'); }
         };
 
-        // ===== SETTINGS =====
         function loadPaymentSettings() {
             const input = document.getElementById('admin-payment-address');
-            getDoc(doc(db, 'settings', 'store')).then((docSnap) => {
-                if (docSnap.exists()) {
+            db.collection('settings').doc('store').get().then((docSnap) => {
+                if (docSnap.exists) {
                     input.value = docSnap.data().paymentAddress || '';
                 } else {
                     input.value = 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
@@ -340,14 +328,10 @@
             const addr = document.getElementById('admin-payment-address').value.trim();
             if (!addr) { showToast('Address cannot be empty.', 'error'); return; }
             try {
-                await setDoc(doc(db, 'settings', 'store'), { paymentAddress: addr }, { merge: true });
+                await db.collection('settings').doc('store').set({ paymentAddress: addr }, { merge: true });
                 showToast('Payment settings updated!', 'success');
             } catch (err) { showToast('Error: ' + err.message, 'error'); }
         };
-
-        // ফাংশন ইম্পোর্ট
-        import { getDoc, setDoc, limit } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
-        // এখানে limit ইতিমধ্যে ইম্পোর্ট করা নেই, তাই উপরের ইম্পোর্টে limit যোগ করে দিন (আমি ইতিমধ্যে উপরে limit যোগ করেছি)
     </script>
 </body>
 </html>

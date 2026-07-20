@@ -38,10 +38,7 @@
   <div id="toast" class="toast"></div>
 
   <script type="module">
-    import { auth } from './js/firebase-init.js';
-    import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js";
-    import { db } from './js/firebase-init.js';
-    import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
+    import { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword } from './js/firebase-init.js';
     import { renderNavbar } from './js/navbar.js';
     import { initAuthState } from './js/state.js';
     import { showToast } from './js/utils.js';
@@ -66,18 +63,18 @@
       const password = document.getElementById('password').value;
       try {
         if (isSignUp) {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const cred = await createUserWithEmailAndPassword(email, password);
           const isAdmin = email === 'developer2962012@gmail.com';
-          await setDoc(doc(db, 'users', cred.user.uid), {
+          await db.collection('users').doc(cred.user.uid).set({
             name: 'User',
             email,
             uid: cred.user.uid,
             role: isAdmin ? 'admin' : 'user',
-            createdAt: serverTimestamp()
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
           showToast('Account created!', 'success');
         } else {
-          await signInWithEmailAndPassword(auth, email, password);
+          await signInWithEmailAndPassword(email, password);
           showToast('Signed in!', 'success');
         }
         setTimeout(() => window.location.href = 'index.html', 1500);

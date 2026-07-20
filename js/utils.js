@@ -5,7 +5,6 @@ export function showToast(msg, type = 'info', duration = 3500) {
     if (!toastEl) {
         toastEl = document.getElementById('toast');
         if (!toastEl) {
-            // যদি টোস্ট এলিমেন্ট না থাকে, তাহলে কনসোলে দেখান
             console.log(`[Toast] ${type}: ${msg}`);
             return;
         }
@@ -16,7 +15,6 @@ export function showToast(msg, type = 'info', duration = 3500) {
     toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), duration);
 }
 
-// মডাল ফাংশন (সব পেজে ব্যবহারের জন্য)
 export function openModal(id) {
     const el = document.getElementById(id);
     if (el) {

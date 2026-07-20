@@ -13,7 +13,6 @@
     <nav id="main-nav"></nav>
 
     <section class="max-w-6xl mx-auto px-6 py-12">
-        <!-- Breadcrumb -->
         <nav class="text-sm text-gray-500 mb-6">
             <a href="index.html" class="hover:text-blue-500"><i class="fas fa-home"></i> Home</a>
             <span class="mx-2">/</span>
@@ -22,14 +21,11 @@
             <span id="breadcrumb-name" class="text-gray-700 font-medium">Loading...</span>
         </nav>
 
-        <!-- Product Detail Container -->
         <div id="product-detail-container" class="glass-card rounded-3xl p-6 md:p-10">
             <div class="grid md:grid-cols-2 gap-10">
-                <!-- Image -->
                 <div class="rounded-2xl overflow-hidden bg-gray-100 flex items-center justify-center min-h-[300px]">
                     <img id="detail-image" src="" alt="Product" class="w-full h-auto object-contain max-h-[500px]" />
                 </div>
-                <!-- Info -->
                 <div class="flex flex-col justify-center space-y-5">
                     <div>
                         <span id="detail-category" class="text-xs font-semibold bg-blue-50 text-blue-600 px-3 py-1 rounded-full border border-blue-100">Category</span>
@@ -57,7 +53,6 @@
             </div>
         </div>
 
-        <!-- Error / Loading State -->
         <div id="detail-error" class="hidden text-center py-20">
             <i class="fas fa-exclamation-triangle text-5xl text-yellow-400"></i>
             <h3 class="text-2xl font-bold text-gray-800 mt-4">Product Not Found</h3>
@@ -66,28 +61,21 @@
         </div>
     </section>
 
-    <!-- Toast Notification -->
     <div id="toast" class="toast"></div>
 
     <script type="module">
-        // ========== ইম্পোর্ট (সঠিক) ==========
         import { db } from './js/firebase-init.js';
         import { renderNavbar } from './js/navbar.js';
-        import { initAuthState, currentUser, cart, saveCart } from './js/state.js';  // currentUser যোগ
+        import { initAuthState, currentUser, cart, saveCart } from './js/state.js';
         import { showToast } from './js/utils.js';
-        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
 
-        // 1. Render Navbar
         renderNavbar();
 
-        // 2. Get Product ID from URL
         const params = new URLSearchParams(window.location.search);
         const productId = params.get('id');
-
         const container = document.getElementById('product-detail-container');
         const errorDiv = document.getElementById('detail-error');
 
-        // 3. Load Product Data
         async function loadProductDetail() {
             if (!productId) {
                 container.style.display = 'none';
@@ -97,10 +85,8 @@
             }
 
             try {
-                const docRef = doc(db, 'products', productId);
-                const docSnap = await getDoc(docRef);
-
-                if (!docSnap.exists()) {
+                const docSnap = await db.collection('products').doc(productId).get();
+                if (!docSnap.exists) {
                     container.style.display = 'none';
                     errorDiv.classList.remove('hidden');
                     document.getElementById('breadcrumb-name').textContent = 'Not Found';
@@ -110,7 +96,6 @@
                 const product = docSnap.data();
                 const id = docSnap.id;
 
-                // Populate UI
                 document.getElementById('breadcrumb-name').textContent = product.name || 'Product';
                 document.getElementById('detail-name').textContent = product.name || 'Unnamed';
                 document.getElementById('detail-description').textContent = product.description || 'No description available.';
@@ -125,7 +110,6 @@
                     imgEl.src = '';
                     imgEl.alt = 'No Image';
                     imgEl.style.display = 'none';
-                    // show placeholder
                     const parent = imgEl.parentElement;
                     if (!parent.querySelector('.placeholder-text')) {
                         const placeholder = document.createElement('div');
@@ -135,10 +119,8 @@
                     }
                 }
 
-                // Store product data globally for the buttons
                 window._currentProduct = { id, ...product };
 
-                // 4. Add to Cart Button
                 document.getElementById('detail-add-cart').addEventListener('click', () => {
                     if (!window._currentProduct) return;
                     const p = window._currentProduct;
@@ -147,13 +129,11 @@
                     else cart.push({ id: p.id, name: p.name, price: p.price, image: p.image || '', qty: 1 });
                     saveCart();
                     showToast(`${p.name} added to cart!`, 'success');
-                    renderNavbar(); // re-render to update cart count
+                    renderNavbar();
                 });
 
-                // 5. Buy Now (Checkout)
                 document.getElementById('detail-buy-now').addEventListener('click', () => {
                     if (!window._currentProduct) return;
-                    // Clear cart and add this one item, then go to checkout
                     cart.length = 0;
                     const p = window._currentProduct;
                     cart.push({ id: p.id, name: p.name, price: p.price, image: p.image || '', qty: 1 });
@@ -172,12 +152,10 @@
             }
         }
 
-        // Init
         initAuthState(() => {
             loadProductDetail();
         });
 
-        // Re-render navbar on auth state change to update cart count
         window.addEventListener('focus', () => {
             renderNavbar();
         });

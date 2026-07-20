@@ -18,9 +18,7 @@
         </h2>
         <p class="text-gray-500 mb-8">Manage your account details and security settings.</p>
 
-        <!-- Profile Update Form -->
         <div class="glass-card rounded-2xl p-6 md:p-8 space-y-8">
-            <!-- Display Name -->
             <form id="profile-name-form" class="space-y-4">
                 <h3 class="text-lg font-bold text-gray-800 border-b border-gray-100 pb-2"><i class="fas fa-pen text-blue-500"></i> Display Name</h3>
                 <div>
@@ -32,14 +30,12 @@
                 </div>
             </form>
 
-            <!-- Email (Read-only) -->
             <div class="space-y-2">
                 <h3 class="text-lg font-bold text-gray-800 border-b border-gray-100 pb-2"><i class="fas fa-envelope text-blue-500"></i> Email Address</h3>
                 <input type="email" id="profile-email" class="form-input bg-gray-100 cursor-not-allowed" disabled />
                 <p class="text-xs text-gray-400">Your email cannot be changed here. Contact support for assistance.</p>
             </div>
 
-            <!-- Change Password -->
             <form id="profile-password-form" class="space-y-4 pt-4 border-t border-gray-200">
                 <h3 class="text-lg font-bold text-gray-800 border-b border-gray-100 pb-2"><i class="fas fa-lock text-blue-500"></i> Change Password</h3>
                 <div>
@@ -57,7 +53,6 @@
                 <button type="submit" class="btn-primary"><i class="fas fa-key"></i> Update Password</button>
             </form>
 
-            <!-- Danger Zone -->
             <div class="pt-6 border-t-2 border-red-200">
                 <h3 class="text-lg font-bold text-red-600 flex items-center gap-2"><i class="fas fa-exclamation-triangle"></i> Danger Zone</h3>
                 <p class="text-sm text-gray-500 mb-4">Once you delete your account, all your data will be permanently removed.</p>
@@ -73,40 +68,32 @@
         import { renderNavbar } from './js/navbar.js';
         import { initAuthState, currentUser, currentUserData } from './js/state.js';
         import { showToast } from './js/utils.js';
-        import { updateProfile, reauthenticateWithCredential, EmailAuthProvider, updatePassword, deleteUser } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js";
-        import { doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
 
         renderNavbar();
 
-        // Route Guard: Must be logged in
         initAuthState(() => {
             if (!currentUser) {
                 showToast('Please sign in to view profile.', 'error');
                 setTimeout(() => window.location.href = 'auth.html', 1000);
                 return;
             }
-            // Populate fields
             document.getElementById('profile-name').value = currentUserData?.name || currentUser.displayName || '';
             document.getElementById('profile-email').value = currentUser.email || '';
         });
 
-        // 1. Update Profile Name
         document.getElementById('profile-name-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const newName = document.getElementById('profile-name').value.trim();
             if (!newName) { showToast('Name cannot be empty.', 'error'); return; }
             try {
-                await updateProfile(auth.currentUser, { displayName: newName });
-                // Update Firestore
-                await updateDoc(doc(db, 'users', auth.currentUser.uid), { name: newName });
-                showToast('Profile updated successfully!', 'success');
-                // Update global state cache manually
+                await auth.currentUser.updateProfile({ displayName: newName });
+                await db.collection('users').doc(auth.currentUser.uid).update({ name: newName });
                 if (currentUserData) currentUserData.name = newName;
-                renderNavbar(); // Update navbar
+                showToast('Profile updated successfully!', 'success');
+                renderNavbar();
             } catch (err) { showToast('Error: ' + err.message, 'error'); }
         });
 
-        // 2. Change Password
         document.getElementById('profile-password-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const currentPwd = document.getElementById('current-password').value;
@@ -117,11 +104,9 @@
             if (newPwd !== confirmPwd) { showToast('Passwords do not match.', 'error'); return; }
 
             try {
-                // Re-authenticate user
-                const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPwd);
-                await reauthenticateWithCredential(auth.currentUser, credential);
-                // Update password
-                await updatePassword(auth.currentUser, newPwd);
+                const credential = firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, currentPwd);
+                await auth.currentUser.reauthenticateWithCredential(credential);
+                await auth.currentUser.updatePassword(newPwd);
                 showToast('Password changed successfully!', 'success');
                 document.getElementById('current-password').value = '';
                 document.getElementById('new-password').value = '';
@@ -132,7 +117,6 @@
             }
         });
 
-        // 3. Delete Account
         document.getElementById('delete-account-btn').addEventListener('click', async () => {
             if (!currentUser) return;
             const confirmDelete = confirm('⚠️ Are you absolutely sure? This action is irreversible and will delete all your orders and data.');
@@ -142,14 +126,10 @@
             if (!pwd) { showToast('Deletion cancelled.', 'info'); return; }
 
             try {
-                const credential = EmailAuthProvider.credential(currentUser.email, pwd);
-                await reauthenticateWithCredential(currentUser, credential);
-
-                // Delete Firestore User Doc
-                await deleteDoc(doc(db, 'users', currentUser.uid));
-                // Delete all orders of this user? (Optional, but good for privacy)
-                // For simplicity, we just delete the user auth.
-                await deleteUser(currentUser);
+                const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, pwd);
+                await currentUser.reauthenticateWithCredential(credential);
+                await db.collection('users').doc(currentUser.uid).delete();
+                await currentUser.delete();
                 showToast('Account deleted successfully.', 'info');
                 window.location.href = 'index.html';
             } catch (err) {
