@@ -1,2115 +1,350 @@
+<!-- admin.html -->
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SWD Store · Buy & Sell Digital Products</title>
-
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com">
-    </script>
-
-    <!-- Font Awesome Icons -->
+    <title>Admin · SWD Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
-
-    <!-- Firebase SDKs (compat v9) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js">
-    </script>
-
-    <style>
-        /* ===== RESET & BASE ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        html {
-            scroll-behavior: smooth;
-        }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #f2f4f7;
-            color: #1c1c1e;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-        :root {
-            --bg-body: #f2f4f7;
-            --bg-card: rgba(255, 255, 255, 0.72);
-            --bg-glass: rgba(255, 255, 255, 0.60);
-            --text-primary: #1c1c1e;
-            --text-secondary: #3a3a3c;
-            --text-muted: #8e8e93;
-            --border-color: rgba(60, 60, 67, 0.08);
-            --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.02);
-            --shadow-md: 0 8px 40px rgba(0, 0, 0, 0.04);
-            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.06);
-            --accent-start: #007AFF;
-            --accent-end: #5856D6;
-            --gradient-main: linear-gradient(135deg, #007AFF, #5856D6);
-            --gradient-text: linear-gradient(135deg, #007AFF, #AF52DE);
-        }
-
-        .glass {
-            background: var(--bg-glass);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: var(--shadow-md);
-        }
-        .glass-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(12px) saturate(180%);
-            -webkit-backdrop-filter: blur(12px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.7);
-            box-shadow: var(--shadow-sm);
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        .glass-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-lg);
-            border-color: rgba(0, 122, 255, 0.15);
-        }
-        .gradient-text {
-            background: var(--gradient-text);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .gradient-bg {
-            background: var(--gradient-main);
-        }
-        .btn-primary {
-            background: var(--gradient-main);
-            color: #fff;
-            padding: 12px 28px;
-            border-radius: 60px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.25);
-        }
-        .btn-primary:hover {
-            transform: translateY(-2px) scale(1.02);
-            box-shadow: 0 8px 30px rgba(0, 122, 255, 0.35);
-        }
-        .btn-primary:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-        .btn-outline {
-            background: transparent;
-            color: var(--text-primary);
-            padding: 12px 28px;
-            border-radius: 60px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            border: 1.5px solid var(--border-color);
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .btn-outline:hover {
-            background: rgba(0, 122, 255, 0.04);
-            border-color: var(--accent-start);
-            color: var(--accent-start);
-            transform: translateY(-2px);
-        }
-        .btn-danger {
-            background: #ff3b30;
-            color: #fff;
-            padding: 10px 22px;
-            border-radius: 60px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-danger:hover {
-            background: #e0352b;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(255, 59, 48, 0.3);
-        }
-        .nav-glass {
-            background: rgba(255, 255, 255, 0.72);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
-            transition: box-shadow 0.3s ease;
-        }
-        .nav-glass.scrolled {
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
-        }
-        .nav-link {
-            position: relative;
-            font-weight: 500;
-            color: var(--text-secondary);
-            transition: color 0.2s ease;
-            padding: 0.5rem 0;
-            cursor: pointer;
-            text-decoration: none;
-        }
-        .nav-link:hover {
-            color: var(--accent-start);
-        }
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--gradient-main);
-            border-radius: 4px;
-            transition: width 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        .nav-link:hover::after {
-            width: 100%;
-        }
-        #mobile-menu {
-            max-height: 0;
-            overflow: hidden;
-            opacity: 0;
-            transform: translateY(-8px);
-            transition: max-height 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border-color);
-            padding: 0 1.5rem;
-        }
-        #mobile-menu.open {
-            max-height: 500px;
-            opacity: 1;
-            transform: translateY(0);
-            padding: 1.25rem 1.5rem;
-        }
-        #mobile-menu .nav-link {
-            display: block;
-            padding: 0.6rem 0;
-            opacity: 0;
-            transform: translateX(-12px);
-            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        #mobile-menu.open .nav-link {
-            opacity: 1;
-            transform: translateX(0);
-        }
-        #menu-toggle .fa-times {
-            display: none;
-        }
-        #menu-toggle.active .fa-bars {
-            display: none;
-        }
-        #menu-toggle.active .fa-times {
-            display: inline-block;
-        }
-
-        .profile-dropdown {
-            position: relative;
-            display: inline-block;
-        }
-        .profile-dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            top: calc(100% + 8px);
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            box-shadow: var(--shadow-lg);
-            min-width: 200px;
-            padding: 0.5rem 0;
-            z-index: 100;
-            overflow: hidden;
-        }
-        .profile-dropdown-content.show {
-            display: block;
-        }
-        .profile-dropdown-content a,
-        .profile-dropdown-content button {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0.7rem 1.2rem;
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-            width: 100%;
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            transition: background 0.15s ease;
-            font-family: 'Inter', sans-serif;
-        }
-        .profile-dropdown-content a:hover,
-        .profile-dropdown-content button:hover {
-            background: rgba(0, 122, 255, 0.06);
-            color: var(--accent-start);
-        }
-        .dropdown-divider {
-            height: 1px;
-            background: var(--border-color);
-            margin: 0.25rem 0;
-        }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            z-index: 999;
-            justify-content: center;
-            align-items: center;
-            padding: 1.5rem;
-        }
-        .modal-overlay.active {
-            display: flex;
-        }
-        .modal-box {
-            background: #ffffff;
-            border-radius: 24px;
-            max-width: 520px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            padding: 2rem;
-            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.2);
-            animation: modalFade 0.3s ease;
-        }
-        .modal-box.wide {
-            max-width: 700px;
-        }
-        @keyframes modalFade {
-            from {
-                opacity: 0;
-                transform: scale(0.95) translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-        .modal-close {
-            position: absolute;
-            top: 1rem;
-            right: 1.5rem;
-            font-size: 1.5rem;
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: color 0.2s ease;
-            background: none;
-            border: none;
-        }
-        .modal-close:hover {
-            color: var(--text-primary);
-        }
-        .modal-box .relative {
-            position: relative;
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 14px 18px;
-            border: 1.5px solid var(--border-color);
-            border-radius: 14px;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(4px);
-            color: var(--text-primary);
-            font-family: 'Inter', sans-serif;
-        }
-        .form-input:focus {
-            outline: none;
-            border-color: var(--accent-start);
-            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.08);
-            background: #ffffff;
-        }
-        .form-input::placeholder {
-            color: var(--text-muted);
-        }
-        select.form-input {
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238e8e93' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 16px center;
-            padding-right: 44px;
-        }
-
-        .product-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.7);
-            border-radius: 20px;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            box-shadow: var(--shadow-sm);
-        }
-        .product-card:hover {
-            transform: translateY(-6px);
-            box-shadow: var(--shadow-lg);
-            border-color: rgba(0, 122, 255, 0.12);
-        }
-        .product-card .product-image {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            background: #e8ecf0;
-        }
-        .product-card .product-body {
-            padding: 1.25rem 1.5rem 1.5rem;
-        }
-        .product-card .product-price {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--accent-start);
-        }
-
-        #admin-panel {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 2000;
-            background: #f2f4f7;
-            overflow-y: auto;
-        }
-        #admin-panel.open {
-            display: block;
-        }
-        .admin-sidebar {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-right: 1px solid var(--border-color);
-            min-height: 100vh;
-            padding: 1.5rem 1rem;
-            width: 240px;
-            flex-shrink: 0;
-        }
-        .admin-sidebar .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0.7rem 1rem;
-            border-radius: 12px;
-            color: var(--text-secondary);
-            transition: all 0.2s ease;
-            text-decoration: none;
-            font-weight: 500;
-            background: none;
-            border: none;
-            width: 100%;
-            cursor: pointer;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.95rem;
-        }
-        .admin-sidebar .nav-link:hover,
-        .admin-sidebar .nav-link.active {
-            background: rgba(0, 122, 255, 0.08);
-            color: var(--accent-start);
-        }
-        .admin-sidebar .nav-link i {
-            width: 20px;
-            text-align: center;
-        }
-        .admin-sidebar .nav-link.text-red-500 {
-            color: #ff3b30;
-        }
-        .admin-sidebar .nav-link.text-red-500:hover {
-            background: rgba(255, 59, 48, 0.08);
-        }
-
-        .chat-widget {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 500;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 12px;
-        }
-        .chat-widget.hidden {
-            display: none !important;
-        }
-        .chat-toggle {
-            width: 60px;
-            height: 60px;
-            border-radius: 60px;
-            background: var(--gradient-main);
-            color: #fff;
-            border: none;
-            font-size: 1.6rem;
-            box-shadow: 0 8px 30px rgba(0, 122, 255, 0.35);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .chat-toggle:hover {
-            transform: scale(1.05);
-            box-shadow: 0 12px 40px rgba(0, 122, 255, 0.45);
-        }
-        .cart-fixed {
-            width: 60px;
-            height: 60px;
-            border-radius: 60px;
-            background: var(--gradient-main);
-            color: #fff;
-            border: none;
-            font-size: 1.4rem;
-            box-shadow: 0 8px 30px rgba(0, 122, 255, 0.35);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            position: relative;
-        }
-        .cart-fixed:hover {
-            transform: scale(1.05);
-            box-shadow: 0 12px 40px rgba(0, 122, 255, 0.45);
-        }
-        .cart-fixed .cart-badge {
-            position: absolute;
-            top: -6px;
-            right: -6px;
-            background: #ff3b30;
-            color: #fff;
-            font-size: 0.65rem;
-            font-weight: 700;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #fff;
-        }
-        .cart-fixed .cart-badge.hidden {
-            display: none;
-        }
-        .chat-box {
-            display: none;
-            position: absolute;
-            bottom: 76px;
-            right: 0;
-            width: 360px;
-            max-height: 480px;
-            background: #ffffff;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-            flex-direction: column;
-        }
-        .chat-box.open {
-            display: flex;
-        }
-        .chat-header {
-            padding: 1rem 1.25rem;
-            background: var(--gradient-main);
-            color: #fff;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .chat-messages {
-            flex: 1;
-            padding: 1rem;
-            overflow-y: auto;
-            max-height: 320px;
-            min-height: 200px;
-            background: #f8f9fc;
-        }
-        .chat-message {
-            margin-bottom: 0.75rem;
-            max-width: 85%;
-            padding: 0.6rem 1rem;
-            border-radius: 16px;
-            font-size: 0.9rem;
-            line-height: 1.4;
-            word-wrap: break-word;
-        }
-        .chat-message.user {
-            background: var(--gradient-main);
-            color: #fff;
-            margin-left: auto;
-            border-bottom-right-radius: 4px;
-        }
-        .chat-message.admin {
-            background: #e8ecf0;
-            color: var(--text-primary);
-            margin-right: auto;
-            border-bottom-left-radius: 4px;
-        }
-        .chat-message .msg-time {
-            font-size: 0.65rem;
-            opacity: 0.6;
-            margin-top: 4px;
-            display: block;
-        }
-        .chat-input-area {
-            display: flex;
-            gap: 8px;
-            padding: 0.75rem 1rem;
-            border-top: 1px solid var(--border-color);
-            background: #fff;
-        }
-        .chat-input-area input {
-            flex: 1;
-            padding: 10px 14px;
-            border: 1.5px solid var(--border-color);
-            border-radius: 60px;
-            font-size: 0.9rem;
-            outline: none;
-            font-family: 'Inter', sans-serif;
-            transition: border 0.2s ease;
-        }
-        .chat-input-area input:focus {
-            border-color: var(--accent-start);
-        }
-        .chat-input-area button {
-            padding: 10px 18px;
-            border-radius: 60px;
-            background: var(--gradient-main);
-            color: #fff;
-            border: none;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .chat-input-area button:hover {
-            transform: scale(1.03);
-        }
-
-        #cart-drawer {
-            position: fixed;
-            top: 0;
-            right: 0;
-            width: 420px;
-            max-width: 92vw;
-            height: 100%;
-            z-index: 600;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            box-shadow: -8px 0 40px rgba(0, 0, 0, 0.08);
-            transform: translateX(100%);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            display: flex;
-            flex-direction: column;
-            padding: 1.5rem;
-        }
-        #cart-drawer.open {
-            transform: translateX(0);
-        }
-        #cart-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 599;
-            background: rgba(0, 0, 0, 0.2);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        #cart-overlay.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        .cart-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--border-color);
-        }
-        .cart-item img {
-            width: 50px;
-            height: 50px;
-            object-fit: cover;
-            border-radius: 8px;
-        }
-        .cart-item .item-details {
-            flex: 1;
-        }
-        .cart-item .item-name {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-        .cart-item .item-price {
-            color: var(--accent-start);
-            font-weight: 600;
-        }
-        .cart-item .item-remove {
-            color: #ff3b30;
-            cursor: pointer;
-            font-size: 1.1rem;
-            background: none;
-            border: none;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 100px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(12px);
-            color: #fff;
-            padding: 12px 28px;
-            border-radius: 60px;
-            font-weight: 500;
-            font-size: 0.95rem;
-            z-index: 9999;
-            opacity: 0;
-            transition: opacity 0.4s ease, transform 0.4s ease;
-            pointer-events: none;
-            white-space: nowrap;
-            max-width: 90%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-        .toast.success {
-            background: rgba(52, 199, 89, 0.92);
-        }
-        .toast.error {
-            background: rgba(255, 59, 48, 0.92);
-        }
-        .toast.info {
-            background: rgba(0, 122, 255, 0.92);
-        }
-
-        @media (max-width: 640px) {
-            .modal-box {
-                padding: 1.5rem;
-                margin: 0.5rem;
-                max-height: 95vh;
-            }
-            .modal-box.wide {
-                max-width: 100%;
-            }
-            .chat-box {
-                width: calc(100vw - 48px);
-                right: -12px;
-                bottom: 72px;
-            }
-            .admin-sidebar {
-                width: 100%;
-                min-height: auto;
-                border-right: none;
-                border-bottom: 1px solid var(--border-color);
-                padding: 1rem;
-            }
-            .admin-sidebar .nav-links {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 4px;
-            }
-            .admin-sidebar .nav-link {
-                padding: 0.5rem 0.8rem;
-                font-size: 0.8rem;
-            }
-            #cart-drawer {
-                width: 100%;
-                max-width: 100vw;
-            }
-            .cart-fixed {
-                width: 52px;
-                height: 52px;
-                font-size: 1.2rem;
-            }
-            .chat-toggle {
-                width: 52px;
-                height: 52px;
-                font-size: 1.3rem;
-            }
-        }
-        .product-img-placeholder {
-            width: 100%;
-            height: 200px;
-            background: linear-gradient(135deg, #e8ecf0, #d5d9e0);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #8e8e93;
-            font-size: 3rem;
-        }
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #c4c4c6;
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #a8a8aa;
-        }
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        .reveal.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        .reveal-delay-1 {
-            transition-delay: 0.05s;
-        }
-        .reveal-delay-2 {
-            transition-delay: 0.10s;
-        }
-        .reveal-delay-3 {
-            transition-delay: 0.15s;
-        }
-        /* Skeleton Loader */
-        .skeleton {
-            background: #e8ecf0;
-            border-radius: 8px;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-        @keyframes pulse {
-            0%,
-            100% {
-                opacity: 0.6;
-            }
-            50% {
-                opacity: 1;
-            }
-        }
-        .order-status-badge {
-            padding: 2px 12px;
-            border-radius: 60px;
-            font-size: 0.7rem;
-            font-weight: 600;
-        }
-        .order-status-badge.pending {
-            background: #fef3c7;
-            color: #92400e;
-        }
-        .order-status-badge.confirmed {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-        .order-status-badge.shipped {
-            background: #e0e7ff;
-            color: #3730a3;
-        }
-        .order-status-badge.delivered {
-            background: #d1fae5;
-            color: #065f46;
-        }
-    </style>
+    <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-
-    <!-- ===== TOAST ===== -->
+    <nav id="main-nav"></nav>
     <div id="toast" class="toast"></div>
 
-    <!-- ============================================================ -->
-    <!-- NAVIGATION -->
-    <!-- ============================================================ -->
-    <nav id="navbar" class="fixed top-0 left-0 w-full nav-glass z-50 transition-shadow duration-300">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 flex items-center justify-between h-16 md:h-20">
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <h2 class="text-3xl font-bold text-gray-900">⚡ Admin Dashboard</h2>
+        <div class="mt-8 grid md:grid-cols-3 gap-6">
+            <div class="glass-card p-6 rounded-2xl"><i class="fas fa-box text-blue-500 text-3xl"></i><h3 class="font-bold text-xl">Orders</h3><p id="admin-order-count" class="text-2xl font-black text-gray-800">0</p></div>
+            <div class="glass-card p-6 rounded-2xl"><i class="fas fa-cubes text-green-500 text-3xl"></i><h3 class="font-bold text-xl">Products</h3><p id="admin-product-count" class="text-2xl font-black text-gray-800">0</p></div>
+            <div class="glass-card p-6 rounded-2xl"><i class="fas fa-comments text-purple-500 text-3xl"></i><h3 class="font-bold text-xl">Chats</h3><p id="admin-chat-count" class="text-2xl font-black text-gray-800">0</p></div>
+        </div>
 
-            <a href="#" class="text-xl md:text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
-                <i class="fas fa-store text-blue-500"></i>
-                SWD<span class="gradient-text">Store</span>
-            </a>
+        <!-- Tabs -->
+        <div class="mt-10 flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+            <button onclick="switchTab('orders')" id="tab-orders" class="px-4 py-2 rounded-t-lg font-semibold text-blue-600 border-b-2 border-blue-600">Orders</button>
+            <button onclick="switchTab('products')" id="tab-products" class="px-4 py-2 rounded-t-lg font-semibold text-gray-600 hover:text-blue-600">Products</button>
+            <button onclick="switchTab('chats')" id="tab-chats" class="px-4 py-2 rounded-t-lg font-semibold text-gray-600 hover:text-blue-600">Chats</button>
+            <button onclick="switchTab('settings')" id="tab-settings" class="px-4 py-2 rounded-t-lg font-semibold text-gray-600 hover:text-blue-600">Settings</button>
+        </div>
 
-            <div class="hidden md:flex items-center gap-6">
-                <a href="#products" class="nav-link text-sm">Products</a>
-                <a href="#about-store" class="nav-link text-sm">About</a>
-                <a href="https://shovon337.github.io/web-developer" class="nav-link text-sm text-blue-500 font-semibold">
-                    <i class="fas fa-briefcase"></i> Portfolio
-                </a>
-                <span class="text-sm font-semibold text-blue-600 bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100">
-                    <i class="fas fa-store"></i> SWD Store
-                </span>
-                <div id="desktop-auth" class="flex items-center gap-3"></div>
+        <!-- Orders Tab -->
+        <div id="panel-orders" class="mt-6">
+            <div id="admin-orders-list" class="space-y-4"><p class="text-gray-500">Loading orders...</p></div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="panel-products" class="mt-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">Manage Products</h3>
+                <button onclick="showAddProductForm()" class="btn-primary text-sm py-2 px-4"><i class="fas fa-plus"></i> Add Product</button>
             </div>
-
-            <button id="menu-toggle" class="md:hidden text-2xl focus:outline-none" style="color: var(--text-secondary);" aria-label="Toggle menu">
-                <i class="fas fa-bars"></i>
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-
-        <div id="mobile-menu">
-            <a href="#products" class="nav-link text-base">Products</a>
-            <a href="#about-store" class="nav-link text-base">About</a>
-            <a href="#" class="nav-link text-base text-blue-500"><i class="fas fa-briefcase"></i> Portfolio</a>
-            <span class="text-sm font-semibold text-blue-600 bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100 inline-block mt-1">
-                <i class="fas fa-store"></i> SWD Store
-            </span>
-            <div id="mobile-auth" class="mt-3 space-y-2"></div>
-        </div>
-    </nav>
-
-    <!-- ============================================================ -->
-    <!-- HERO -->
-    <!-- ============================================================ -->
-    <section id="hero" class="relative pt-28 md:pt-36 pb-12 md:pb-20 px-6 sm:px-8 lg:px-12 min-h-[70vh] flex items-center overflow-hidden">
-        <div class="max-w-7xl mx-auto w-full relative z-10">
-            <div class="grid lg:grid-cols-5 gap-12 lg:gap-16 items-center">
-                <div class="lg:col-span-3 reveal visible">
-                    <div class="hero-badge mb-6" style="background:rgba(0,122,255,0.08); color:#007AFF; border:1px solid rgba(0,122,255,0.12); padding:0.25rem 1rem; border-radius:60px; font-size:0.8rem; font-weight:600; display:inline-flex; align-items:center; gap:0.5rem;">
-                        <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-                        Premium Digital Products
+            <div id="admin-products-list" class="grid sm:grid-cols-2 gap-4"><p class="text-gray-500 col-span-full">Loading products...</p></div>
+            <div id="add-product-form" style="display:none;" class="mt-6 glass-card rounded-2xl p-6">
+                <h4 class="font-bold text-gray-800 mb-4" id="form-title">Add New Product</h4>
+                <form id="product-form">
+                    <div class="space-y-4">
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Name *</label><input type="text" id="prod-name" class="form-input" placeholder="e.g. UI Kit Pro" required /></div>
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Description</label><textarea id="prod-desc" class="form-input" rows="3" placeholder="Describe the product..."></textarea></div>
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Price (USD) *</label><input type="number" id="prod-price" class="form-input" placeholder="29.99" step="0.01" required /></div>
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Image URL</label><input type="url" id="prod-image" class="form-input" placeholder="https://example.com/image.jpg" /></div>
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Category</label><input type="text" id="prod-category" class="form-input" placeholder="e.g. UI Kit, Template" /></div>
+                        <div class="flex gap-3"><button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Product</button><button type="button" onclick="hideAddProductForm()" class="btn-outline">Cancel</button></div>
                     </div>
-                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 leading-[1.1] tracking-tight">
-                        SWD <span class="gradient-text">Store</span>
-                    </h1>
-                    <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mt-3 leading-[1.2]">
-                        Quality Digital Goods<br class="hidden sm:block" />
-                        <span class="text-gray-600 text-lg sm:text-xl block mt-2">Curated for developers &amp; creators.</span>
-                    </p>
-                    <p class="text-gray-500 text-base sm:text-lg max-w-xl mt-4 leading-relaxed">
-                        Browse our collection of premium digital products. <strong class="text-gray-800">Sign in</strong> to purchase and manage your orders.
-                    </p>
-                    <div class="flex flex-wrap gap-4 mt-8">
-                        <a href="#products" class="btn-primary"><i class="fas fa-shopping-bag"></i> Browse Products</a>
-                        <button id="hero-signin-btn" class="btn-outline"><i class="fas fa-sign-in-alt"></i> Sign In</button>
-                    </div>
-                </div>
-                <div class="lg:col-span-2 flex justify-center lg:justify-end reveal reveal-delay-1">
-                    <div class="relative w-full max-w-sm">
-                        <div class="glass rounded-2xl p-1 shadow-xl">
-                            <div class="w-full h-full rounded-2xl bg-white/50 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center">
-                                <div class="w-20 h-20 rounded-full gradient-bg flex items-center justify-center text-white text-3xl mb-4 shadow-lg shadow-blue-500/20">
-                                    <i class="fas fa-store"></i>
-                                </div>
-                                <h3 class="text-xl font-bold text-gray-800">SWD Store</h3>
-                                <p class="text-sm text-gray-500 mt-1">Premium Digital Products</p>
-                                <div class="flex gap-3 mt-4 text-blue-500 text-lg">
-                                    <i class="fas fa-code"></i><i class="fas fa-paint-brush"></i><i class="fas fa-database"></i><i class="fas fa-cloud"></i>
-                                </div>
-                                <div class="w-full h-1.5 bg-gray-200 rounded-full mt-4 overflow-hidden">
-                                    <div class="w-full h-full gradient-bg rounded-full"></div>
-                                </div>
-                                <p class="text-xs text-gray-400 mt-2">100% secure · Instant delivery</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
-    </section>
 
-    <!-- ============================================================ -->
-    <!-- PRODUCTS -->
-    <!-- ============================================================ -->
-    <section id="products" class="py-20 px-6 sm:px-8 lg:px-12 bg-white/40 backdrop-blur-sm border-t border-b border-gray-200/30">
-        <div class="max-w-7xl mx-auto">
-            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
-                <span class="text-blue-600 text-sm font-semibold uppercase tracking-wider bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100">Store</span>
-                <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-4">Featured <span class="gradient-text">Products</span></h2>
-                <div class="w-12 h-1 gradient-bg rounded-full mx-auto mt-4"></div>
-                <p class="text-gray-500 mt-4 max-w-2xl mx-auto">Sign in to purchase. All items come with lifetime updates.</p>
-            </div>
-            <div id="products-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                <!-- Skeleton Loaders will be shown here -->
-            </div>
+        <!-- Chats Tab -->
+        <div id="panel-chats" class="mt-6 hidden">
+            <div id="admin-chats-list" class="space-y-4"><p class="text-gray-500">Loading conversations...</p></div>
         </div>
-    </section>
 
-    <!-- ============================================================ -->
-    <!-- ABOUT -->
-    <!-- ============================================================ -->
-    <section id="about-store" class="py-20 px-6 sm:px-8 lg:px-12">
-        <div class="max-w-4xl mx-auto text-center reveal">
-            <span class="text-blue-600 text-sm font-semibold uppercase tracking-wider bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100">About</span>
-            <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-4">Why <span class="gradient-text">SWD Store</span>?</h2>
-            <div class="w-12 h-1 gradient-bg rounded-full mx-auto mt-4"></div>
-            <p class="text-gray-500 mt-6 leading-relaxed max-w-2xl mx-auto">
-                SWD Store is your trusted source for high-quality digital products. Every item is carefully crafted,
-                tested, and backed by dedicated support.
-            </p>
-            <div class="grid sm:grid-cols-3 gap-6 mt-10">
-                <div class="glass-card rounded-2xl p-6">
-                    <i class="fas fa-shield-alt text-blue-500 text-3xl mb-3"></i>
-                    <h4 class="font-bold text-gray-800">Secure</h4>
-                    <p class="text-sm text-gray-500">Safe payments &amp; data protection</p>
-                </div>
-                <div class="glass-card rounded-2xl p-6">
-                    <i class="fas fa-bolt text-yellow-500 text-3xl mb-3"></i>
-                    <h4 class="font-bold text-gray-800">Instant</h4>
-                    <p class="text-sm text-gray-500">Immediate access after purchase</p>
-                </div>
-                <div class="glass-card rounded-2xl p-6">
-                    <i class="fas fa-headset text-emerald-500 text-3xl mb-3"></i>
-                    <h4 class="font-bold text-gray-800">Support</h4>
-                    <p class="text-sm text-gray-500">24/7 dedicated customer care</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============================================================ -->
-    <!-- FOOTER -->
-    <!-- ============================================================ -->
-    <footer class="glass border-t border-gray-200/30 py-8 px-6 sm:px-8 lg:px-12">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
-            <div class="font-medium text-gray-700">2026 SWD Store · All rights reserved.</div>
-            <div class="flex items-center gap-3">
-                <a href="#" class="social-icon" style="width:40px;height:40px;border-radius:60px;background:rgba(255,255,255,0.8);backdrop-filter:blur(4px);color:var(--text-secondary);border:1px solid var(--border-color);display:inline-flex;align-items:center;justify-content:center;transition:all 0.3s ease;">
-                    <i class="fab fa-github"></i>
-                </a>
-                <a href="#" class="social-icon" style="width:40px;height:40px;border-radius:60px;background:rgba(255,255,255,0.8);backdrop-filter:blur(4px);color:var(--text-secondary);border:1px solid var(--border-color);display:inline-flex;align-items:center;justify-content:center;transition:all 0.3s ease;">
-                    <i class="fab fa-linkedin-in"></i>
-                </a>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ============================================================ -->
-    <!-- MODALS -->
-    <!-- ============================================================ -->
-
-    <!-- AUTH MODAL -->
-    <div id="auth-modal" class="modal-overlay">
-        <div class="modal-box relative">
-            <button class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
-            <div id="auth-form-container">
-                <div id="signin-form">
-                    <h3 class="text-2xl font-bold text-gray-900 mb-1">Welcome Back</h3>
-                    <p class="text-gray-500 text-sm mb-6">Sign in to your account.</p>
-                    <form onsubmit="return handleSignIn(event)">
-                        <div class="space-y-4">
-                            <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Email</label><input type="email" id="signin-email" class="form-input" placeholder="you@example.com" required /></div>
-                            <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Password</label><input type="password" id="signin-password" class="form-input" placeholder="••••••••" required /></div>
-                            <button type="submit" class="btn-primary w-full justify-center"><i class="fas fa-sign-in-alt"></i> Sign In</button>
-                        </div>
-                    </form>
-                    <p class="text-center text-sm text-gray-500 mt-4">Don't have an account? <button onclick="switchAuthForm('signup')" class="text-blue-500 font-semibold hover:underline">Sign Up</button></p>
-                </div>
-                <div id="signup-form" style="display:none;">
-                    <h3 class="text-2xl font-bold text-gray-900 mb-1">Create Account</h3>
-                    <p class="text-gray-500 text-sm mb-6">Join SWD Store today.</p>
-                    <form onsubmit="return handleSignUp(event)">
-                        <div class="space-y-4">
-                            <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Full Name</label><input type="text" id="signup-name" class="form-input" placeholder="John Doe" required /></div>
-                            <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Email</label><input type="email" id="signup-email" class="form-input" placeholder="you@example.com" required /></div>
-                            <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Password</label><input type="password" id="signup-password" class="form-input" placeholder="Min 6 characters" required minlength="6" /></div>
-                            <button type="submit" class="btn-primary w-full justify-center"><i class="fas fa-user-plus"></i> Create Account</button>
-                        </div>
-                    </form>
-                    <p class="text-center text-sm text-gray-500 mt-4">Already have an account? <button onclick="switchAuthForm('signin')" class="text-blue-500 font-semibold hover:underline">Sign In</button></p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- BUY MODAL -->
-    <div id="buy-modal" class="modal-overlay">
-        <div class="modal-box relative">
-            <button class="modal-close" onclick="closeModal('buy-modal')">&times;</button>
-            <div id="buy-content">
-                <h3 class="text-2xl font-bold text-gray-900 mb-1" id="buy-product-title">Product Name</h3>
-                <p class="text-gray-500 text-sm mb-4" id="buy-product-price">$0.00</p>
-                <div class="bg-blue-50 rounded-xl p-4 mb-4 border border-blue-100">
-                    <p class="text-sm text-blue-700 font-medium"><i class="fas fa-info-circle"></i> Pay via any of these methods:</p>
-                    <div class="flex flex-wrap gap-3 mt-2">
-                        <span class="bg-white px-3 py-1.5 rounded-full text-sm font-semibold text-gray-700 border border-gray-200"><i class="fas fa-mobile-alt text-blue-500"></i> bKash</span>
-                        <span class="bg-white px-3 py-1.5 rounded-full text-sm font-semibold text-gray-700 border border-gray-200"><i class="fas fa-mobile-alt text-green-500"></i> Nagad</span>
-                        <span class="bg-white px-3 py-1.5 rounded-full text-sm font-semibold text-gray-700 border border-gray-200"><i class="fab fa-bitcoin text-orange-500"></i> USDt (TRC20)</span>
-                    </div>
-                </div>
+        <!-- Settings Tab -->
+        <div id="panel-settings" class="mt-6 hidden">
+            <div class="glass-card rounded-2xl p-6 max-w-lg">
+                <h3 class="font-bold text-gray-800 mb-2">⚙️ Store Settings</h3>
+                <p class="text-sm text-gray-500 mb-4">Update payment address (bKash/Nagad/USDt)</p>
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">Payment Address</label>
                         <div class="flex gap-2">
-                            <input type="text" id="payment-address" class="form-input flex-1" readonly />
-                            <button onclick="copyPaymentAddress()" class="btn-outline text-sm px-4 py-2 flex-shrink-0"><i class="fas fa-copy"></i></button>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-1">Send the exact amount to this address.</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Transaction ID</label>
-                        <input type="text" id="transaction-id" class="form-input" placeholder="Enter your transaction ID" required />
-                    </div>
-                    <button id="place-order-btn" class="btn-primary w-full justify-center"><i class="fas fa-check-circle"></i> Place Order</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ORDERS MODAL (NEW) -->
-    <div id="orders-modal" class="modal-overlay">
-        <div class="modal-box wide relative">
-            <button class="modal-close" onclick="closeModal('orders-modal')">&times;</button>
-            <h3 class="text-2xl font-bold text-gray-900 mb-1">📦 My Orders</h3>
-            <p class="text-gray-500 text-sm mb-4">Your purchase history.</p>
-            <div id="user-orders-list" class="space-y-3 max-h-[60vh] overflow-y-auto">
-                <p class="text-gray-400 text-center py-4"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================================ -->
-    <!-- ADMIN PANEL -->
-    <!-- ============================================================ -->
-    <div id="admin-panel">
-        <div class="flex flex-col md:flex-row min-h-screen">
-            <div class="admin-sidebar">
-                <div class="flex items-center gap-2 mb-6 px-2">
-                    <i class="fas fa-store text-blue-500 text-xl"></i>
-                    <span class="font-bold text-lg text-gray-800">SWD Admin</span>
-                </div>
-                <div class="nav-links space-y-1">
-                    <button class="nav-link active" data-tab="orders" onclick="switchAdminTab('orders')"><i class="fas fa-box"></i> Orders</button>
-                    <button class="nav-link" data-tab="products" onclick="switchAdminTab('products')"><i class="fas fa-cubes"></i> Products</button>
-                    <button class="nav-link" data-tab="chats" onclick="switchAdminTab('chats')"><i class="fas fa-comment-dots"></i> Chats</button>
-                    <button class="nav-link" data-tab="settings" onclick="switchAdminTab('settings')"><i class="fas fa-cog"></i> Settings</button>
-                    <div class="dropdown-divider my-3"></div>
-                    <button onclick="closeAdminPanel()" class="nav-link text-red-500" style="color:#ff3b30;"><i class="fas fa-times"></i> Close</button>
-                </div>
-            </div>
-            <div class="flex-1 p-6 md:p-8">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 id="admin-tab-title" class="text-2xl font-bold text-gray-900">Orders</h2>
-                    <button onclick="closeAdminPanel()" class="btn-danger text-sm py-2 px-4"><i class="fas fa-times"></i> Close</button>
-                </div>
-
-                <div id="admin-orders" class="admin-tab-content">
-                    <div id="admin-orders-list" class="space-y-4"><p class="text-gray-500">Loading orders...</p></div>
-                </div>
-                <div id="admin-products" class="admin-tab-content" style="display:none;">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-lg font-semibold text-gray-800">Manage Products</h3>
-                        <button onclick="showAddProductForm()" class="btn-primary text-sm py-2 px-4"><i class="fas fa-plus"></i> Add Product</button>
-                    </div>
-                    <div id="admin-products-list" class="grid sm:grid-cols-2 gap-4"><p class="text-gray-500 col-span-full">Loading products...</p></div>
-                    <div id="add-product-form" style="display:none;" class="mt-6 glass-card rounded-2xl p-6">
-                        <h4 class="font-bold text-gray-800 mb-4">Add New Product</h4>
-                        <form id="add-product-form-element" onsubmit="return handleAddProduct(event)">
-                            <div class="space-y-4">
-                                <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Name *</label><input type="text" id="prod-name" class="form-input" placeholder="e.g. UI Kit Pro" required /></div>
-                                <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Description</label><textarea id="prod-desc" class="form-input" rows="3" placeholder="Describe the product..."></textarea></div>
-                                <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Price (USD) *</label><input type="number" id="prod-price" class="form-input" placeholder="29.99" step="0.01" required /></div>
-                                <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Image URL</label><input type="url" id="prod-image" class="form-input" placeholder="https://example.com/image.jpg" /></div>
-                                <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Category</label><input type="text" id="prod-category" class="form-input" placeholder="e.g. UI Kit, Template" /></div>
-                                <div class="flex gap-3"><button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Product</button><button type="button" onclick="hideAddProductForm()" class="btn-outline">Cancel</button></div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                <div id="admin-chats" class="admin-tab-content" style="display:none;">
-                    <div id="admin-chats-list" class="space-y-4"><p class="text-gray-500">Loading conversations...</p></div>
-                </div>
-                <div id="admin-settings" class="admin-tab-content" style="display:none;">
-                    <div class="glass-card rounded-2xl p-6 max-w-lg">
-                        <h3 class="font-bold text-gray-800 mb-2">⚙️ Store Settings</h3>
-                        <p class="text-sm text-gray-500 mb-4">Update payment information and store preferences.</p>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Payment Address (bKash/Nagad/USDt)</label>
-                                <div class="flex gap-2">
-                                    <input type="text" id="admin-payment-address" class="form-input flex-1" placeholder="bKash: 017XXXXXXXX..." />
-                                    <button onclick="savePaymentSettings()" class="btn-primary text-sm px-4 py-2 flex-shrink-0"><i class="fas fa-save"></i> Save</button>
-                                </div>
-                                <p class="text-xs text-gray-400 mt-1">This will update the payment info shown to customers.</p>
-                            </div>
-                            <div class="dropdown-divider"></div>
-                            <div class="flex items-center justify-between"><span class="text-sm text-gray-700">Admin Email</span><span class="text-sm font-semibold text-gray-900">developer2962012@gmail.com</span></div>
-                            <button onclick="closeAdminPanel()" class="btn-danger text-sm w-full justify-center"><i class="fas fa-times"></i> Close Panel</button>
+                            <input type="text" id="admin-payment-address" class="form-input flex-1" placeholder="bKash: 017XXXXXXXX..." />
+                            <button onclick="savePaymentSettings()" class="btn-primary text-sm px-4 py-2 flex-shrink-0"><i class="fas fa-save"></i> Save</button>
                         </div>
                     </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="flex items-center justify-between"><span class="text-sm text-gray-700">Admin Email</span><span class="text-sm font-semibold text-gray-900">developer2962012@gmail.com</span></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- CHAT WIDGET + CART -->
-    <!-- ============================================================ -->
-    <div class="chat-widget hidden" id="chat-widget">
-        <button class="cart-fixed" id="cart-toggle" onclick="toggleCart()">
-            <i class="fas fa-shopping-bag"></i>
-            <span class="cart-badge hidden" id="cart-badge">0</span>
-        </button>
-        <div class="chat-box" id="chat-box">
-            <div class="chat-header">
-                <span><i class="fas fa-comment-dots"></i> Live Chat</span>
-                <button onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;">&times;</button>
-            </div>
-            <div class="chat-messages" id="chat-messages">
-                <div class="chat-message admin">Welcome! How can we help you today?<span class="msg-time">Just now</span></div>
-            </div>
-            <div class="chat-input-area">
-                <input type="text" id="chat-input" placeholder="Type a message..." />
-                <button onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
-            </div>
-        </div>
-        <button class="chat-toggle" onclick="toggleChat()"><i class="fas fa-comment-dots"></i></button>
-    </div>
+    <script type="module">
+        // ========== সব ইম্পোর্ট ঠিক করা হয়েছে ==========
+        import { auth, db } from './js/firebase-init.js';
+        import { renderNavbar } from './js/navbar.js';
+        import { initAuthState, isAdmin, currentUser, currentUserData } from './js/state.js';
+        import { showToast } from './js/utils.js';
+        import { 
+            collection, getCountFromServer, getDocs, doc, updateDoc, deleteDoc, addDoc, serverTimestamp,
+            query, orderBy, onSnapshot, where, getDoc, setDoc, limit
+        } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
 
-    <!-- ============================================================ -->
-    <!-- CART DRAWER -->
-    <!-- ============================================================ -->
-    <div id="cart-overlay" onclick="closeCart()"></div>
-    <div id="cart-drawer">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-900">Your Cart</h2>
-            <button onclick="closeCart()" class="text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
-        </div>
-        <div id="cart-items" class="flex-1 overflow-y-auto"><p class="text-gray-400 text-center mt-8">Your cart is empty.</p></div>
-        <div class="border-t border-gray-200 pt-4 mt-4">
-            <div class="flex justify-between text-lg font-bold text-gray-900"><span>Total</span><span id="cart-total">$0.00</span></div>
-            <button class="btn-primary w-full mt-4 justify-center" onclick="checkoutCart()"><i class="fas fa-check-circle"></i> Checkout</button>
-        </div>
-    </div>
+        renderNavbar();
 
-    <!-- ============================================================ -->
-    <!-- JAVASCRIPT -->
-    <!-- ============================================================ -->
-    <script>
-        // ================================================================
-        // 1. FIREBASE CONFIG
-        // ================================================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyBw0tNRx1RPNZ2_D4a0S907e6mwtSYohL4",
-            authDomain: "swd-store-9082c.firebaseapp.com",
-            projectId: "swd-store-9082c",
-            storageBucket: "swd-store-9082c.firebasestorage.app",
-            messagingSenderId: "349722080221",
-            appId: "1:349722080221:web:60c06848b30e507d45bc34"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-
-        // ================================================================
-        // 2. STATE
-        // ================================================================
-        let currentUser = null;
-        let currentUserData = null;
-        let isAdmin = false;
-        let cart = [];
-        let selectedProductId = null;
-
-        // Unsubscribe functions for listeners
-        let unsubProducts = null;
         let unsubOrders = null;
         let unsubChats = null;
-        let unsubMessages = null;
-        let unsubSettings = null;
-
-        let adminTab = 'orders';
         let editingProductId = null;
 
-        const $ = (id) => document.getElementById(id);
-        const toast = $('toast');
+        initAuthState(async () => {
+            if (!currentUser) { window.location.href = 'auth.html'; return; }
+            if (!isAdmin) { showToast('Access denied. Admins only.', 'error'); window.location.href = 'index.html'; return; }
+            
+            // কাউন্ট লোড
+            const ordersSnap = await getCountFromServer(collection(db, 'orders'));
+            const prodSnap = await getCountFromServer(collection(db, 'products'));
+            const chatSnap = await getCountFromServer(collection(db, 'chats'));
+            document.getElementById('admin-order-count').textContent = ordersSnap.data().count;
+            document.getElementById('admin-product-count').textContent = prodSnap.data().count;
+            document.getElementById('admin-chat-count').textContent = chatSnap.data().count;
 
-        // ================================================================
-        // 3. TOAST
-        // ================================================================
-        function showToast(msg, type = 'info', duration = 3500) {
-            toast.textContent = msg;
-            toast.className = 'toast ' + type + ' show';
-            clearTimeout(toast._timeout);
-            toast._timeout = setTimeout(() => { toast.classList.remove('show'); }, duration);
-        }
-
-        // ================================================================
-        // 4. MODAL HELPERS
-        // ================================================================
-        function openModal(id) { const el = $(id); if (el) el.classList.add('active');
-            document.body.style.overflow = 'hidden'; }
-
-        function closeModal(id) { const el = $(id); if (el) el.classList.remove('active');
-            document.body.style.overflow = ''; }
-
-        function switchAuthForm(form) {
-            const signin = $('signin-form'),
-                signup = $('signup-form');
-            if (form === 'signup') { signin.style.display = 'none';
-                signup.style.display = 'block'; } else { signin.style.display = 'block';
-                signup.style.display = 'none'; }
-        }
-
-        // ================================================================
-        // 5. AUTH
-        // ================================================================
-        async function handleSignIn(e) {
-            e.preventDefault();
-            const email = $('signin-email').value.trim(),
-                pass = $('signin-password').value;
-            if (!email || !pass) { showToast('Please fill in all fields.', 'error'); return false; }
-            try { await auth.signInWithEmailAndPassword(email, pass);
-                showToast('Signed in!', 'success');
-                closeModal('auth-modal'); return false; } catch (err) { showToast(err.message, 'error'); return false; }
-        }
-
-        async function handleSignUp(e) {
-            e.preventDefault();
-            const name = $('signup-name').value.trim(),
-                email = $('signup-email').value.trim(),
-                pass = $('signup-password').value;
-            if (!name || !email || !pass) { showToast('Please fill in all fields.', 'error'); return false; }
-            if (pass.length < 6) { showToast('Password must be at least 6 characters.', 'error'); return false; }
-            try {
-                const cred = await auth.createUserWithEmailAndPassword(email, pass);
-                const isAdminUser = (email === 'developer2962012@gmail.com');
-                await db.collection('users').doc(cred.user.uid).set({
-                    name,
-                    email,
-                    uid: cred.user.uid,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    role: isAdminUser ? 'admin' : 'user'
-                });
-                showToast('Account created!', 'success');
-                closeModal('auth-modal');
-                return false;
-            } catch (err) { showToast(err.message, 'error'); return false; }
-        }
-
-        async function signOutUser() {
-            try { await auth.signOut();
-                showToast('Signed out.', 'info'); } catch (err) { showToast(err.message, 'error'); }
-        }
-
-        // ================================================================
-        // 6. AUTH STATE
-        // ================================================================
-        auth.onAuthStateChanged(async (user) => {
-            // Clean up previous listeners on auth change
-            detachAllListeners();
-
-            if (user) {
-                currentUser = user;
-                try {
-                    const doc = await db.collection('users').doc(user.uid).get();
-                    if (doc.exists) {
-                        currentUserData = doc.data();
-                    } else {
-                        const isAdminUser = (user.email === 'developer2962012@gmail.com');
-                        await db.collection('users').doc(user.uid).set({
-                            name: user.displayName || 'User',
-                            email: user.email,
-                            uid: user.uid,
-                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                            role: isAdminUser ? 'admin' : 'user'
-                        });
-                        const doc2 = await db.collection('users').doc(user.uid).get();
-                        currentUserData = doc2.data();
-                    }
-                } catch (e) { currentUserData = { name: 'User', email: user.email, role: 'user' }; }
-                isAdmin = (currentUserData?.role === 'admin');
-                updateUI();
-                loadProducts();
-                $('chat-widget').classList.remove('hidden');
-                listenChat();
-                loadCartFromLocal(); // Load cart from localStorage
-                loadPaymentSettings(); // Load payment address
-            } else {
-                currentUser = null;
-                currentUserData = null;
-                isAdmin = false;
-                updateUI();
-                $('chat-widget').classList.add('hidden');
-                closeAdminPanel();
-                // Do not clear cart, keep local cart for guest but show sign-in prompt on checkout
-                updateCartUI();
-                loadProducts(); // Reload products (read-only)
-                // Keep cart from local storage if exists, but user can't checkout without sign-in
-            }
+            // ডিফল্ট ট্যাব
+            switchTab('orders');
         });
 
-        // ================================================================
-        // 7. DETACH LISTENERS (Memory Leak Fix)
-        // ================================================================
-        function detachAllListeners() {
-            if (unsubProducts) { unsubProducts();
-                unsubProducts = null; }
-            if (unsubOrders) { unsubOrders();
-                unsubOrders = null; }
-            if (unsubChats) { unsubChats();
-                unsubChats = null; }
-            if (unsubMessages) { unsubMessages();
-                unsubMessages = null; }
-            if (unsubSettings) { unsubSettings();
-                unsubSettings = null; }
-        }
-
-        // ================================================================
-        // 8. UPDATE UI
-        // ================================================================
-        function updateUI() {
-            const desktopAuth = $('desktop-auth'),
-                mobileAuth = $('mobile-auth'),
-                heroBtn = $('hero-signin-btn');
-            if (currentUser) {
-                const name = currentUserData?.name || currentUser.displayName || 'User';
-                const initial = name.charAt(0).toUpperCase();
-                const adminBadge = isAdmin ? `<span class="text-xs font-bold bg-amber-400/60 text-amber-800 px-2 py-0.5 rounded-full">Admin</span>` :
-                    '';
-                desktopAuth.innerHTML = `
-                    <div class="profile-dropdown">
-                        <button onclick="toggleProfileDropdown()" class="flex items-center gap-2 bg-blue-50 px-4 py-2 rounded-full hover:bg-blue-100 transition">
-                            <span class="w-8 h-8 rounded-full gradient-bg text-white flex items-center justify-center text-sm font-bold">${initial}</span>
-                            <span class="text-sm font-medium text-gray-700 hidden sm:inline">${name}</span>
-                            ${adminBadge}
-                            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
-                        </button>
-                        <div id="profile-dropdown-content" class="profile-dropdown-content">
-                            <a href="#" onclick="viewProfile()"><i class="fas fa-user"></i> My Profile</a>
-                            <a href="#" onclick="viewOrders()"><i class="fas fa-box"></i> My Orders</a>
-                            <a href="#" onclick="viewSettings()"><i class="fas fa-cog"></i> Settings</a>
-                            ${isAdmin ? `<a href="#" onclick="openAdminPanel(); return false;" style="color: var(--accent-start);"><i class="fas fa-shield-alt"></i> Admin Panel</a>` : ''}
-                            <div class="dropdown-divider"></div>
-                            <button onclick="signOutUser()"><i class="fas fa-sign-out-alt"></i> Log Out</button>
-                        </div>
-                    </div>
-                `;
-                mobileAuth.innerHTML = `
-                    <div class="flex items-center gap-2 py-1">
-                        <span class="w-8 h-8 rounded-full gradient-bg text-white flex items-center justify-center text-sm font-bold">${initial}</span>
-                        <span class="font-medium text-gray-700">${name}</span> ${adminBadge}
-                    </div>
-                    <a href="#" onclick="viewProfile(); return false;" class="nav-link text-sm block py-1">My Profile</a>
-                    <a href="#" onclick="viewOrders(); return false;" class="nav-link text-sm block py-1">My Orders</a>
-                    <a href="#" onclick="viewSettings(); return false;" class="nav-link text-sm block py-1">Settings</a>
-                    ${isAdmin ? `<a href="#" onclick="openAdminPanel(); return false;" class="nav-link text-sm block py-1 text-blue-500">Admin Panel</a>` : ''}
-                    <button onclick="signOutUser()" class="btn-outline text-sm w-full mt-2 py-2">Log Out</button>
-                `;
-                heroBtn.textContent = 'My Account';
-                heroBtn.onclick = () => viewProfile();
-            } else {
-                desktopAuth.innerHTML =
-                    `<button onclick="openModal('auth-modal')" class="btn-primary text-sm py-2 px-5"><i class="fas fa-sign-in-alt"></i> Sign In</button>`;
-                mobileAuth.innerHTML = `
-                    <button onclick="openModal('auth-modal')" class="btn-primary text-sm w-full py-2"><i class="fas fa-sign-in-alt"></i> Sign In</button>
-                    <button onclick="openModal('auth-modal'); switchAuthForm('signup');" class="btn-outline text-sm w-full py-2"><i class="fas fa-user-plus"></i> Sign Up</button>
-                `;
-                heroBtn.textContent = 'Sign In';
-                heroBtn.onclick = () => openModal('auth-modal');
-            }
-        }
-
-        function toggleProfileDropdown() {
-            const content = document.querySelector('#profile-dropdown-content');
-            if (content) content.classList.toggle('show');
-        }
-        document.addEventListener('click', function(e) {
-            const dropdown = document.querySelector('.profile-dropdown');
-            if (dropdown && !dropdown.contains(e.target)) {
-                const content = document.querySelector('#profile-dropdown-content');
-                if (content) content.classList.remove('show');
-            }
-        });
-
-        // ================================================================
-        // 9. PAYMENT SETTINGS (NEW)
-        // ================================================================
-        function loadPaymentSettings() {
-            if (unsubSettings) { unsubSettings();
-                unsubSettings = null; }
-            unsubSettings = db.collection('settings').doc('store').onSnapshot((doc) => {
-                if (doc.exists) {
-                    const data = doc.data();
-                    const addr = data.paymentAddress || 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
-                    $('payment-address').value = addr;
-                    $('admin-payment-address').value = addr;
-                } else {
-                    // Set default if not exists
-                    const defaultAddr = 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
-                    $('payment-address').value = defaultAddr;
-                    $('admin-payment-address').value = defaultAddr;
-                    // Create default doc
-                    db.collection('settings').doc('store').set({ paymentAddress: defaultAddr }, { merge: true });
-                }
-            }, (err) => {
-                console.warn('Payment settings error:', err);
-                $('payment-address').value = 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
+        // Tab Switching
+        window.switchTab = function(tab) {
+            document.querySelectorAll('[id^="panel-"]').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[id^="tab-"]').forEach(el => {
+                el.classList.remove('text-blue-600', 'border-blue-600');
+                el.classList.add('text-gray-600');
             });
-        }
+            document.getElementById(`panel-${tab}`).classList.remove('hidden');
+            const tabBtn = document.getElementById(`tab-${tab}`);
+            tabBtn.classList.add('text-blue-600', 'border-blue-600');
+            tabBtn.classList.remove('text-gray-600');
 
-        async function savePaymentSettings() {
-            if (!isAdmin) { showToast('Admin access required.', 'error'); return; }
-            const addr = $('admin-payment-address').value.trim();
-            if (!addr) { showToast('Address cannot be empty.', 'error'); return; }
-            try {
-                await db.collection('settings').doc('store').set({ paymentAddress: addr }, { merge: true });
-                showToast('Payment settings updated!', 'success');
-            } catch (err) { showToast('Error: ' + err.message, 'error'); }
-        }
+            if (tab === 'orders') loadAdminOrders();
+            else if (tab === 'products') loadAdminProducts();
+            else if (tab === 'chats') loadAdminChats();
+            else if (tab === 'settings') loadPaymentSettings();
+        };
 
-        // ================================================================
-        // 10. PRODUCTS (with Skeleton Loading)
-        // ================================================================
-        function loadProducts() {
-            const grid = $('products-grid');
-            if (!grid) return;
-            // Show skeleton
-            grid.innerHTML = `
-                ${Array(8).fill(0).map(() => `
-                    <div class="glass-card rounded-2xl overflow-hidden">
-                        <div class="skeleton w-full h-48"></div>
-                        <div class="p-4 space-y-3">
-                            <div class="skeleton h-6 w-3/4"></div>
-                            <div class="skeleton h-4 w-full"></div>
-                            <div class="skeleton h-4 w-2/3"></div>
-                            <div class="flex justify-between mt-4">
-                                <div class="skeleton h-8 w-20"></div>
-                                <div class="skeleton h-10 w-28 rounded-full"></div>
-                            </div>
-                        </div>
-                    </div>
-                `).join('')}
-            `;
-
-            if (unsubProducts) { unsubProducts();
-                unsubProducts = null; }
-            unsubProducts = db.collection('products').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
+        // ===== ORDERS =====
+        function loadAdminOrders() {
+            const container = document.getElementById('admin-orders-list');
+            container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>`;
+            if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+            unsubOrders = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), (snapshot) => {
                 if (snapshot.empty) {
-                    grid.innerHTML =
-                        `<div class="col-span-full text-center py-12 text-gray-400"><i class="fas fa-box-open text-3xl"></i><p class="mt-2">No products available yet.</p></div>`;
-                    return;
-                }
-                let html = '';
-                snapshot.forEach((doc) => {
-                    const p = doc.data(),
-                        id = doc.id;
-                    html += `
-                            <div class="product-card">
-                                ${p.image ? `<img src="${p.image}" alt="${p.name}" class="product-image" onerror="this.style.display='none'" />` : `<div class="product-img-placeholder"><i class="fas fa-image"></i></div>`}
-                                <div class="product-body">
-                                    <div class="flex items-start justify-between">
-                                        <h4 class="font-bold text-gray-800 text-lg leading-tight">${p.name || 'Unnamed'}</h4>
-                                        <span class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">${p.category || 'General'}</span>
-                                    </div>
-                                    <p class="text-sm text-gray-500 mt-1 line-clamp-2">${p.description || 'No description.'}</p>
-                                    <div class="flex items-center justify-between mt-3">
-                                        <span class="product-price">$${(p.price || 0).toFixed(2)}</span>
-                                        <button onclick="addToCart('${id}')" class="btn-primary text-sm py-2 px-4"><i class="fas fa-shopping-cart"></i> Add to Cart</button>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                });
-                grid.innerHTML = html;
-            }, (err) => {
-                grid.innerHTML =
-                    `<div class="col-span-full text-center py-12 text-red-400"><i class="fas fa-exclamation-circle text-2xl"></i><p class="mt-2">Error: ${err.message}</p></div>`;
-            });
-        }
-
-        // ================================================================
-        // 11. CART (with LocalStorage Persistence)
-        // ================================================================
-        function saveCartToLocal() {
-            localStorage.setItem('swd_cart', JSON.stringify(cart));
-        }
-
-        function loadCartFromLocal() {
-            const stored = localStorage.getItem('swd_cart');
-            if (stored) {
-                try { cart = JSON.parse(stored); } catch (e) { cart = []; }
-            } else {
-                cart = [];
-            }
-            updateCartUI();
-        }
-
-        function addToCart(productId) {
-            if (!currentUser) { showToast('Please sign in.', 'error');
-                openModal('auth-modal'); return; }
-            db.collection('products').doc(productId).get().then((doc) => {
-                if (doc.exists) {
-                    const p = doc.data();
-                    const existing = cart.find(item => item.id === productId);
-                    if (existing) existing.qty += 1;
-                    else cart.push({ id: productId, name: p.name, price: p.price, image: p.image || '', qty: 1 });
-                    saveCartToLocal();
-                    updateCartUI();
-                    showToast(`${p.name} added to cart!`, 'success');
-                } else showToast('Product not found.', 'error');
-            }).catch(() => showToast('Error adding to cart.', 'error'));
-        }
-
-        function removeFromCart(productId) {
-            cart = cart.filter(item => item.id !== productId);
-            saveCartToLocal();
-            updateCartUI();
-            showToast('Removed from cart.', 'info');
-        }
-
-        function updateCartUI() {
-            const badge = $('cart-badge'),
-                items = $('cart-items'),
-                totalEl = $('cart-total');
-            const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
-            if (totalItems > 0) { badge.classList.remove('hidden');
-                badge.textContent = totalItems; } else { badge.classList.add('hidden'); }
-            if (cart.length === 0) { items.innerHTML = `<p class="text-gray-400 text-center mt-8">Your cart is empty.</p>`;
-                totalEl.textContent = '$0.00'; return; }
-            let html = '',
-                total = 0;
-            cart.forEach(item => {
-                total += item.price * item.qty;
-                html += `
-                        <div class="cart-item">
-                            ${item.image ? `<img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'" />` : `<div style="width:50px;height:50px;background:#e8ecf0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8e8e93;"><i class="fas fa-image"></i></div>`}
-                            <div class="item-details"><div class="item-name">${item.name}</div><div class="item-price">$${item.price.toFixed(2)} × ${item.qty}</div></div>
-                            <button onclick="removeFromCart('${item.id}')" class="item-remove"><i class="fas fa-trash-alt"></i></button>
-                        </div>
-                    `;
-            });
-            items.innerHTML = html;
-            totalEl.textContent = '$' + total.toFixed(2);
-        }
-
-        function toggleCart() {
-            const drawer = $('cart-drawer'),
-                overlay = $('cart-overlay');
-            if (drawer.classList.contains('open')) { drawer.classList.remove('open');
-                overlay.classList.remove('open');
-                document.body.style.overflow = ''; } else { drawer.classList.add('open');
-                overlay.classList.add('open');
-                document.body.style.overflow = 'hidden'; }
-        }
-
-        function closeCart() { $('cart-drawer').classList.remove('open');
-            $('cart-overlay').classList.remove('open');
-            document.body.style.overflow = ''; }
-
-        function checkoutCart() {
-            if (!currentUser) { showToast('Please sign in to checkout.', 'error');
-                openModal('auth-modal'); return; }
-            if (cart.length === 0) { showToast('Cart is empty.', 'error'); return; }
-            const first = cart[0];
-            const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-            $('buy-product-title').textContent = first.name + (cart.length > 1 ? ` (+${cart.length-1} more)` : '');
-            $('buy-product-price').textContent = '$' + total.toFixed(2);
-            $('transaction-id').value = '';
-            closeCart();
-            openModal('buy-modal');
-        }
-
-        // ================================================================
-        // 12. PLACE ORDER
-        // ================================================================
-        async function placeOrder() {
-            if (!currentUser || cart.length === 0) { showToast('Cart is empty.', 'error'); return; }
-            const txid = $('transaction-id').value.trim();
-            if (!txid) { showToast('Enter transaction ID.', 'error'); return; }
-            const btn = $('place-order-btn');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-            try {
-                const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-                const productNames = cart.map(i => i.name).join(', ');
-                const productIds = cart.map(i => i.id);
-
-                await db.collection('orders').add({
-                    userId: currentUser.uid,
-                    userEmail: currentUser.email,
-                    userName: currentUserData?.name || 'User',
-                    productIds: productIds,
-                    productName: productNames,
-                    productPrice: total,
-                    transactionId: txid,
-                    status: 'pending',
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    paymentMethod: 'manual',
-                    items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty, id: i.id }))
-                });
-                showToast('Order placed! Awaiting confirmation.', 'success');
-                closeModal('buy-modal');
-                cart = [];
-                saveCartToLocal();
-                updateCartUI();
-                $('transaction-id').value = '';
-                closeCart();
-            } catch (err) { showToast('Error: ' + err.message, 'error'); } finally { btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-check-circle"></i> Place Order'; }
-        }
-        document.getElementById('place-order-btn').addEventListener('click', placeOrder);
-
-        function copyPaymentAddress() {
-            const addr = $('payment-address');
-            if (addr) { navigator.clipboard.writeText(addr.value).then(() => showToast('Copied!', 'success')).catch(() => { addr
-                        .select();
-                    document.execCommand('copy');
-                    showToast('Copied!', 'success'); }); }
-        }
-
-        // ================================================================
-        // 13. USER ORDERS (New Modal)
-        // ================================================================
-        function viewOrders() {
-            if (!currentUser) { showToast('Please sign in.', 'error'); return; }
-            openModal('orders-modal');
-            const container = $('user-orders-list');
-            container.innerHTML = `<p class="text-gray-400 text-center py-4"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>`;
-
-            db.collection('orders').where('userId', '==', currentUser.uid).orderBy('createdAt', 'desc').get().then((snapshot) => {
-                if (snapshot.empty) {
-                    container.innerHTML =
-                        `<div class="text-center py-8 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p class="mt-2">You have no orders yet.</p></div>`;
+                    container.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p>No orders yet.</p></div>`;
                     return;
                 }
                 let html = '';
                 snapshot.forEach((doc) => {
                     const o = doc.data();
-                    const statusClass = o.status || 'pending';
+                    const id = doc.id;
+                    const status = o.status || 'pending';
                     html += `
-                            <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+                        <div class="glass-card rounded-2xl p-5">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
                                 <div>
                                     <span class="font-semibold text-gray-800">${o.productName || 'Product'}</span>
-                                    <span class="text-xs text-gray-400 ml-2">#${doc.id.slice(0,8)}</span>
-                                    <div class="text-sm text-gray-500">$${(o.productPrice || 0).toFixed(2)}</div>
+                                    <span class="text-sm text-gray-500 ml-2">#${id.slice(0,8)}</span>
+                                    <div class="text-sm text-gray-500">${o.userName || o.userEmail || 'Unknown'}</div>
+                                    <div class="text-sm text-gray-500">TX: ${o.transactionId || 'N/A'}</div>
                                 </div>
                                 <div class="text-right">
-                                    <span class="order-status-badge ${statusClass}">${statusClass.toUpperCase()}</span>
-                                    <div class="text-xs text-gray-400 mt-1">${o.createdAt?.toDate?.()?.toLocaleDateString() || 'N/A'}</div>
+                                    <span class="text-lg font-bold text-gray-900">$${(o.productPrice || 0).toFixed(2)}</span>
+                                    <div class="mt-1">
+                                        <select onchange="window.updateOrderStatus('${id}', this.value)" class="text-sm border rounded-full px-3 py-1 bg-white">
+                                            <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
+                                            <option value="confirmed" ${status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                            <option value="shipped" ${status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                                            <option value="delivered" ${status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                        </select>
+                                    </div>
+                                    <span class="order-status-badge ${status} mt-1 inline-block">${status.toUpperCase()}</span>
                                 </div>
                             </div>
-                        `;
+                            <div class="text-xs text-gray-400 mt-2">${o.createdAt?.toDate?.()?.toLocaleString() || 'Just now'}</div>
+                        </div>
+                    `;
                 });
                 container.innerHTML = html;
-            }).catch((err) => {
-                container.innerHTML = `<p class="text-red-400">Error: ${err.message}</p>`;
             });
         }
 
-        function viewProfile() {
-            if (!currentUser) { showToast('Please sign in.', 'error'); return; }
-            showToast(`👤 ${currentUserData?.name || currentUser.displayName || 'User'} · ${currentUser.email}`, 'info', 4000);
-        }
-
-        function viewSettings() { showToast('⚙️ Settings coming soon.', 'info', 4000); }
-
-        // ================================================================
-        // 14. ADMIN PANEL
-        // ================================================================
-        function openAdminPanel() {
-            if (!isAdmin) { showToast('Admin access required.', 'error'); return; }
-            $('admin-panel').classList.add('open');
-            document.body.style.overflow = 'hidden';
-            switchAdminTab('orders');
-        }
-
-        function closeAdminPanel() {
-            $('admin-panel').classList.remove('open');
-            document.body.style.overflow = '';
-            // Detach admin listeners when closing
-            if (unsubOrders) { unsubOrders();
-                unsubOrders = null; }
-            if (unsubChats) { unsubChats();
-                unsubChats = null; }
-        }
-
-        function switchAdminTab(tab) {
-            adminTab = tab;
-            const titles = { orders: 'Orders Management', products: 'Products Management', chats: 'Chat Support',
-                settings: 'Settings' };
-            $('admin-tab-title').textContent = titles[tab] || 'Dashboard';
-            document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
-            const map = { orders: 'admin-orders', products: 'admin-products', chats: 'admin-chats',
-            settings: 'admin-settings' };
-            const target = $(map[tab]);
-            if (target) target.style.display = 'block';
-            document.querySelectorAll('.admin-sidebar .nav-link').forEach(el => el.classList.remove('active'));
-            document.querySelector(`.admin-sidebar .nav-link[data-tab="${tab}"]`)?.classList.add('active');
-
-            // Detach previous admin listeners
-            if (unsubOrders) { unsubOrders();
-                unsubOrders = null; }
-            if (unsubChats) { unsubChats();
-                unsubChats = null; }
-
-            if (tab === 'orders') loadAdminOrders();
-            if (tab === 'products') loadAdminProducts();
-            if (tab === 'chats') loadAdminChats();
-            // settings tab is static, no listener needed
-        }
-
-        // ================================================================
-        // 15. ADMIN: ORDERS
-        // ================================================================
-        function loadAdminOrders() {
-            const container = $('admin-orders-list');
-            container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>`;
-            unsubOrders = db.collection('orders').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
-                if (snapshot.empty) {
-                    container.innerHTML =
-                        `<div class="text-center py-8 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p class="mt-2">No orders yet.</p></div>`;
-                    return;
-                }
-                let html = '';
-                snapshot.forEach((doc) => {
-                    const o = doc.data(),
-                        id = doc.id;
-                    const statusColors = { pending: 'bg-yellow-100 text-yellow-700', confirmed: 'bg-blue-100 text-blue-700',
-                        shipped: 'bg-indigo-100 text-indigo-700', delivered: 'bg-green-100 text-green-700' };
-                    const sc = statusColors[o.status] || 'bg-gray-100 text-gray-700';
-                    html += `
-                            <div class="glass-card rounded-2xl p-5">
-                                <div class="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                        <span class="font-semibold text-gray-800">${o.productName || 'Product'}</span>
-                                        <span class="text-sm text-gray-500 ml-2">#${id.slice(0,8)}</span>
-                                        <div class="text-sm text-gray-500">${o.userName || o.userEmail || 'Unknown'}</div>
-                                        <div class="text-sm text-gray-500">TX: ${o.transactionId || 'N/A'}</div>
-                                    </div>
-                                    <div class="text-right">
-                                        <span class="text-lg font-bold text-gray-900">$${(o.productPrice || 0).toFixed(2)}</span>
-                                        <div class="mt-1">
-                                            <select onchange="updateOrderStatus('${id}', this.value)" class="text-sm border rounded-full px-3 py-1 bg-white">
-                                                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
-                                                <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
-                                                <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>Shipped</option>
-                                                <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
-                                            </select>
-                                        </div>
-                                        <span class="inline-block text-xs px-2 py-0.5 rounded-full ${sc} mt-1">${o.status || 'pending'}</span>
-                                    </div>
-                                </div>
-                                <div class="text-xs text-gray-400 mt-2">${o.createdAt?.toDate?.()?.toLocaleString() || 'Just now'}</div>
-                            </div>
-                        `;
-                });
-                container.innerHTML = html;
-            }, (err) => { container.innerHTML = `<p class="text-red-400">Error: ${err.message}</p>`; });
-        }
-
-        async function updateOrderStatus(orderId, status) {
-            try { await db.collection('orders').doc(orderId).update({ status });
+        window.updateOrderStatus = async function(orderId, status) {
+            try { await updateDoc(doc(db, 'orders', orderId), { status });
                 showToast('Order status updated!', 'success'); } catch (err) { showToast('Error: ' + err.message, 'error'); }
-        }
+        };
 
-        // ================================================================
-        // 16. ADMIN: PRODUCTS
-        // ================================================================
-        function loadAdminProducts() {
-            const container = $('admin-products-list');
+        // ===== PRODUCTS =====
+        async function loadAdminProducts() {
+            const container = document.getElementById('admin-products-list');
             container.innerHTML = `<p class="text-gray-500 col-span-full"><i class="fas fa-spinner fa-spin"></i> Loading products...</p>`;
-            // Use .get() instead of onSnapshot for admin to reduce listeners, but we can refresh manually
-            db.collection('products').orderBy('createdAt', 'desc').get().then((snapshot) => {
-                if (snapshot.empty) {
-                    container.innerHTML =
-                        `<div class="col-span-full text-center py-8 text-gray-400"><i class="fas fa-box-open text-3xl"></i><p class="mt-2">No products.</p></div>`;
+            try {
+                const snap = await getDocs(query(collection(db, 'products'), orderBy('createdAt', 'desc')));
+                if (snap.empty) {
+                    container.innerHTML = `<div class="col-span-full text-center py-8 text-gray-400"><i class="fas fa-box-open text-3xl"></i><p>No products.</p></div>`;
                     return;
                 }
                 let html = '';
-                snapshot.forEach((doc) => {
-                    const p = doc.data(),
-                        id = doc.id;
+                snap.forEach((doc) => {
+                    const p = doc.data();
+                    const id = doc.id;
                     html += `
-                            <div class="glass-card rounded-2xl p-4 flex flex-col">
-                                <div class="flex items-start gap-3">
-                                    ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-16 h-16 rounded-lg object-cover" onerror="this.style.display='none'" />` : `<div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-image"></i></div>`}
-                                    <div class="flex-1 min-w-0">
-                                        <h4 class="font-bold text-gray-800">${p.name || 'Unnamed'}</h4>
-                                        <p class="text-sm text-gray-500 truncate">${p.description || ''}</p>
-                                        <span class="text-sm font-bold text-blue-600">$${(p.price || 0).toFixed(2)}</span>
-                                    </div>
-                                </div>
-                                <div class="flex gap-2 mt-3">
-                                    <button onclick="editProduct('${id}')" class="btn-outline text-sm py-1 px-3"><i class="fas fa-edit"></i> Edit</button>
-                                    <button onclick="deleteProduct('${id}')" class="btn-danger text-sm py-1 px-3"><i class="fas fa-trash"></i> Delete</button>
+                        <div class="glass-card rounded-2xl p-4 flex flex-col">
+                            <div class="flex items-start gap-3">
+                                ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-16 h-16 rounded-lg object-cover" onerror="this.style.display='none'" />` : `<div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-image"></i></div>`}
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-bold text-gray-800">${p.name || 'Unnamed'}</h4>
+                                    <p class="text-sm text-gray-500 truncate">${p.description || ''}</p>
+                                    <span class="text-sm font-bold text-blue-600">$${(p.price || 0).toFixed(2)}</span>
                                 </div>
                             </div>
-                        `;
+                            <div class="flex gap-2 mt-3">
+                                <button onclick="editProduct('${id}')" class="btn-outline text-sm py-1 px-3"><i class="fas fa-edit"></i> Edit</button>
+                                <button onclick="deleteProduct('${id}')" class="btn-danger text-sm py-1 px-3"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
                 });
                 container.innerHTML = html;
-            }).catch((err) => { container.innerHTML = `<p class="text-red-400 col-span-full">Error: ${err.message}</p>`; });
+            } catch (err) { container.innerHTML = `<p class="text-red-400 col-span-full">Error: ${err.message}</p>`; }
         }
 
-        function showAddProductForm() {
-            const form = $('add-product-form');
+        window.showAddProductForm = function() {
+            const form = document.getElementById('add-product-form');
             form.style.display = 'block';
             form.scrollIntoView({ behavior: 'smooth' });
             editingProductId = null;
-            document.getElementById('add-product-form-element').reset();
-            document.querySelector('#add-product-form h4').textContent = 'Add New Product';
-        }
+            document.getElementById('product-form').reset();
+            document.getElementById('form-title').textContent = 'Add New Product';
+        };
 
-        function hideAddProductForm() { $('add-product-form').style.display = 'none';
-            editingProductId = null; }
+        window.hideAddProductForm = function() {
+            document.getElementById('add-product-form').style.display = 'none';
+            editingProductId = null;
+        };
 
-        async function handleAddProduct(e) {
+        document.getElementById('product-form').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const name = $('prod-name').value.trim(),
-                desc = $('prod-desc').value.trim(),
-                price = parseFloat($('prod-price').value),
-                image = $('prod-image').value.trim(),
-                category = $('prod-category').value.trim();
-            if (!name || !price) { showToast('Name and price required.', 'error'); return false; }
+            const name = document.getElementById('prod-name').value.trim();
+            const desc = document.getElementById('prod-desc').value.trim();
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const image = document.getElementById('prod-image').value.trim();
+            const category = document.getElementById('prod-category').value.trim();
+            if (!name || !price) { showToast('Name and price required.', 'error'); return; }
             try {
-                const data = { name, description: desc || '', price, image: image || '', category: category || 'General',
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+                const data = { name, description: desc || '', price, image: image || '', category: category || 'General', updatedAt: serverTimestamp() };
                 if (editingProductId) {
-                    await db.collection('products').doc(editingProductId).update(data);
+                    await updateDoc(doc(db, 'products', editingProductId), data);
                     showToast('Product updated!', 'success');
                     editingProductId = null;
                 } else {
-                    data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-                    await db.collection('products').add(data);
+                    data.createdAt = serverTimestamp();
+                    await addDoc(collection(db, 'products'), data);
                     showToast('Product added!', 'success');
                 }
                 hideAddProductForm();
                 loadAdminProducts();
-                return false;
-            } catch (err) { showToast('Error: ' + err.message, 'error'); return false; }
-        }
-
-        async function editProduct(productId) {
-            try {
-                const doc = await db.collection('products').doc(productId).get();
-                if (!doc.exists) { showToast('Product not found.', 'error'); return; }
-                const p = doc.data();
-                editingProductId = productId;
-                $('prod-name').value = p.name || '';
-                $('prod-desc').value = p.description || '';
-                $('prod-price').value = p.price || '';
-                $('prod-image').value = p.image || '';
-                $('prod-category').value = p.category || '';
-                document.querySelector('#add-product-form h4').textContent = 'Edit Product';
-                $('add-product-form').style.display = 'block';
-                $('add-product-form').scrollIntoView({ behavior: 'smooth' });
             } catch (err) { showToast('Error: ' + err.message, 'error'); }
-        }
+        });
 
-        async function deleteProduct(productId) {
+        window.editProduct = async function(productId) {
+            try {
+                const docSnap = await getDoc(doc(db, 'products', productId));
+                if (!docSnap.exists()) { showToast('Product not found.', 'error'); return; }
+                const p = docSnap.data();
+                editingProductId = productId;
+                document.getElementById('prod-name').value = p.name || '';
+                document.getElementById('prod-desc').value = p.description || '';
+                document.getElementById('prod-price').value = p.price || '';
+                document.getElementById('prod-image').value = p.image || '';
+                document.getElementById('prod-category').value = p.category || '';
+                document.getElementById('form-title').textContent = 'Edit Product';
+                document.getElementById('add-product-form').style.display = 'block';
+                document.getElementById('add-product-form').scrollIntoView({ behavior: 'smooth' });
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+        };
+
+        window.deleteProduct = async function(productId) {
             if (!confirm('Delete this product?')) return;
-            try { await db.collection('products').doc(productId).delete();
+            try { await deleteDoc(doc(db, 'products', productId));
                 showToast('Product deleted.', 'info');
                 loadAdminProducts(); } catch (err) { showToast('Error: ' + err.message, 'error'); }
-        }
+        };
 
-        // ================================================================
-        // 17. ADMIN: CHATS
-        // ================================================================
+        // ===== CHATS =====
         function loadAdminChats() {
-            const container = $('admin-chats-list');
+            const container = document.getElementById('admin-chats-list');
             container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading messages...</p>`;
-            unsubChats = db.collection('chats').orderBy('timestamp', 'desc').limit(100).onSnapshot((snapshot) => {
+            if (unsubChats) { unsubChats(); unsubChats = null; }
+            unsubChats = onSnapshot(query(collection(db, 'chats'), orderBy('timestamp', 'desc'), limit(100)), (snapshot) => {
                 if (snapshot.empty) {
-                    container.innerHTML =
-                        `<div class="text-center py-8 text-gray-400"><i class="fas fa-comment-slash text-3xl"></i><p class="mt-2">No messages yet.</p></div>`;
+                    container.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fas fa-comment-slash text-3xl"></i><p>No messages yet.</p></div>`;
                     return;
                 }
                 let html = '';
                 const msgs = [];
-                snapshot.forEach((doc) => { const m = doc.data();
-                    msgs.push({ id: doc.id, ...m }); });
+                snapshot.forEach((doc) => { const m = doc.data(); msgs.push({ id: doc.id, ...m }); });
                 msgs.reverse();
                 msgs.forEach((m) => {
                     const isUser = m.role === 'user';
                     const time = m.timestamp?.toDate?.()?.toLocaleString() || 'Just now';
                     html += `
-                            <div class="glass-card rounded-2xl p-4 ${isUser ? 'border-l-4 border-blue-400' : 'border-l-4 border-emerald-400'}">
-                                <div class="flex items-start justify-between">
-                                    <div>
-                                        <span class="font-semibold text-gray-800">${m.name || 'User'}</span>
-                                        <span class="text-xs text-gray-400 ml-2">${m.email || ''}</span>
-                                        <span class="text-xs ${isUser ? 'text-blue-500' : 'text-emerald-500'} ml-2">${isUser ? 'User' : 'Admin'}</span>
-                                    </div>
-                                    <span class="text-xs text-gray-400">${time}</span>
+                        <div class="glass-card rounded-2xl p-4 ${isUser ? 'border-l-4 border-blue-400' : 'border-l-4 border-emerald-400'}">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <span class="font-semibold text-gray-800">${m.name || 'User'}</span>
+                                    <span class="text-xs text-gray-400 ml-2">${m.email || ''}</span>
+                                    <span class="text-xs ${isUser ? 'text-blue-500' : 'text-emerald-500'} ml-2">${isUser ? 'User' : 'Admin'}</span>
                                 </div>
-                                <p class="text-gray-700 mt-1">${m.text || ''}</p>
-                                ${m.reply ? `<div class="mt-2 text-sm bg-gray-50 p-2 rounded-lg text-gray-600 border border-gray-200"><i class="fas fa-reply text-gray-400"></i> ${m.reply}</div>` : ''}
-                                ${!m.reply && isUser ? `<button onclick="replyToChat('${m.id}')" class="text-xs text-blue-500 mt-2 hover:underline">Reply</button>` : ''}
+                                <span class="text-xs text-gray-400">${time}</span>
                             </div>
-                        `;
+                            <p class="text-gray-700 mt-1">${m.text || ''}</p>
+                            ${m.reply ? `<div class="mt-2 text-sm bg-gray-50 p-2 rounded-lg text-gray-600 border border-gray-200"><i class="fas fa-reply text-gray-400"></i> ${m.reply}</div>` : ''}
+                            ${!m.reply && isUser ? `<button onclick="replyToChat('${m.id}')" class="text-xs text-blue-500 mt-2 hover:underline">Reply</button>` : ''}
+                        </div>
+                    `;
                 });
                 container.innerHTML = html || '<p class="text-gray-400">No messages.</p>';
-            }, (err) => { container.innerHTML = `<p class="text-red-400">Error: ${err.message}</p>`; });
+            });
         }
 
-        async function replyToChat(messageId) {
+        window.replyToChat = async function(messageId) {
             const reply = prompt('Enter your reply:');
             if (!reply) return;
             try {
-                await db.collection('chats').doc(messageId).update({ reply, repliedAt: firebase.firestore.FieldValue
-                        .serverTimestamp() });
+                await updateDoc(doc(db, 'chats', messageId), { reply, repliedAt: serverTimestamp() });
                 showToast('Reply sent!', 'success');
             } catch (err) { showToast('Error: ' + err.message, 'error'); }
+        };
+
+        // ===== SETTINGS =====
+        function loadPaymentSettings() {
+            const input = document.getElementById('admin-payment-address');
+            getDoc(doc(db, 'settings', 'store')).then((docSnap) => {
+                if (docSnap.exists()) {
+                    input.value = docSnap.data().paymentAddress || '';
+                } else {
+                    input.value = 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
+                }
+            }).catch(() => {});
         }
 
-        // ================================================================
-        // 18. CHAT WIDGET (User)
-        // ================================================================
-        function toggleChat() {
-            const box = $('chat-box');
-            box.classList.toggle('open');
-            if (box.classList.contains('open')) { const msgs = $('chat-messages'); if (msgs) msgs.scrollTop = msgs
-                    .scrollHeight; }
-        }
-
-        function listenChat() {
-            if (unsubMessages) { unsubMessages();
-                unsubMessages = null; }
-            unsubMessages = db.collection('chats').orderBy('timestamp', 'asc').limit(100).onSnapshot((snapshot) => {
-                const container = $('chat-messages');
-                if (!container) return;
-                if (!currentUser) { container.innerHTML =
-                        `<div class="chat-message admin">Please sign in to chat.</div>`; return; }
-                let html = '';
-                snapshot.forEach((doc) => {
-                    const m = doc.data();
-                    const isUser = m.userId === currentUser.uid;
-                    const isAdminMsg = m.role === 'admin';
-                    const cls = isAdminMsg ? 'admin' : 'user';
-                    const time = m.timestamp?.toDate?.()?.toLocaleTimeString() || '';
-                    html += `
-                            <div class="chat-message ${cls}">
-                                ${m.text || ''}
-                                ${m.reply ? `<div style="font-size:0.8rem;opacity:0.7;margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><i class="fas fa-reply"></i> ${m.reply}</div>` : ''}
-                                <span class="msg-time">${time}</span>
-                            </div>
-                        `;
-                });
-                if (!html) html = `<div class="chat-message admin">Welcome! How can we help?</div>`;
-                container.innerHTML = html;
-                if (container) container.scrollTop = container.scrollHeight;
-            }, (err) => { console.warn('Chat listener error:', err); });
-        }
-
-        async function sendChatMessage() {
-            const input = $('chat-input'),
-                text = input.value.trim();
-            if (!text || !currentUser) { if (!currentUser) showToast('Please sign in to chat.', 'error'); return; }
+        window.savePaymentSettings = async function() {
+            const addr = document.getElementById('admin-payment-address').value.trim();
+            if (!addr) { showToast('Address cannot be empty.', 'error'); return; }
             try {
-                await db.collection('chats').add({
-                    userId: currentUser.uid,
-                    name: currentUserData?.name || currentUser.displayName || 'User',
-                    email: currentUser.email,
-                    text,
-                    role: 'user',
-                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                    reply: null
-                });
-                input.value = '';
-                const container = $('chat-messages');
-                if (container) container.scrollTop = container.scrollHeight;
-            } catch (err) { showToast('Error sending message: ' + err.message, 'error'); }
-        }
-        $('chat-input').addEventListener('keydown', function(e) { if (e.key === 'Enter') sendChatMessage(); });
-
-        // ================================================================
-        // 19. MOBILE MENU
-        // ================================================================
-        const menuToggle = $('menu-toggle'),
-            mobileMenu = $('mobile-menu');
-        if (menuToggle && mobileMenu) {
-            menuToggle.addEventListener('click', function() {
-                const open = mobileMenu.classList.contains('open');
-                if (open) { mobileMenu.classList.remove('open');
-                    menuToggle.classList.remove('active'); } else { mobileMenu.classList.add('open');
-                    menuToggle.classList.add('active'); }
-            });
-            mobileMenu.querySelectorAll('a').forEach(function(link) {
-                link.addEventListener('click', function() { mobileMenu.classList.remove('open');
-                    menuToggle.classList.remove('active'); });
-            });
-        }
-
-        // ================================================================
-        // 20. SCROLL SHADOW & REVEAL
-        // ================================================================
-        const nav = document.querySelector('nav');
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 10) nav.classList.add('scrolled');
-            else nav.classList.remove('scrolled');
-        });
-        window.dispatchEvent(new Event('scroll'));
-
-        document.querySelectorAll('.reveal').forEach(el => {
-            new IntersectionObserver((entries) => {
-                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add(
-                    'visible'); });
-            }, { threshold: 0.1, rootMargin: '0px 0px -20px 0px' }).observe(el);
-        });
-
-        // ================================================================
-        // 21. KEYBOARD SHORTCUT
-        // ================================================================
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                document.querySelectorAll('.modal-overlay.active').forEach(el => el.classList.remove('active'));
-                document.body.style.overflow = '';
-                const chatBox = $('chat-box');
-                if (chatBox) chatBox.classList.remove('open');
-                closeCart();
-                closeAdminPanel();
-            }
-        });
-
-        // ================================================================
-        // 22. DOUBLE-CLICK LOGO FOR ADMIN
-        // ================================================================
-        document.querySelector('.nav-glass .text-xl')?.addEventListener('dblclick', function() {
-            if (currentUser) openAdminPanel();
-            else showToast('Please sign in first.', 'info');
-        });
-
-        // ================================================================
-        // 23. INIT
-        // ================================================================
-        loadCartFromLocal();
-        loadProducts();
-
-        console.log('🚀 SWD Store (Improved) loaded!');
-        console.log('🔑 Admin: developer2962012@gmail.com');
-        console.log('💡 Admin panel: click "Admin" in profile dropdown or double-click logo');
-        console.log('✅ Improvements: Persistent Cart, Orders Modal, Dynamic Payment, Listener Cleanup, Skeleton Loading');
+                await setDoc(doc(db, 'settings', 'store'), { paymentAddress: addr }, { merge: true });
+                showToast('Payment settings updated!', 'success');
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+        };
     </script>
-
 </body>
 </html>
