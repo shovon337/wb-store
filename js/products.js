@@ -74,6 +74,7 @@ export function loadProducts(containerId = 'products-grid') {
             snapshot.forEach((doc) => {
                 const p = doc.data();
                 const id = doc.id;
+
                 const imageHtml = p.image 
                     ? `<img src="${p.image}" alt="${p.name}" class="product-image hover:opacity-95 transition" onerror="this.style.display='none'" />` 
                     : `<div class="product-img-placeholder"><i class="fas fa-image"></i></div>`;
@@ -104,6 +105,7 @@ export function loadProducts(containerId = 'products-grid') {
             });
 
             grid.innerHTML = html;
+
         }, (error) => {
             console.error('Products listener error:', error);
             grid.innerHTML = `

@@ -28,16 +28,28 @@
     renderNavbar();
 
     initAuthState(async () => {
-      if (!currentUser) { window.location.href = 'auth.html'; return; }
+      if (!currentUser) {
+        showToast('Please sign in to view orders.', 'error');
+        setTimeout(() => window.location.href = 'auth.html', 1500);
+        return;
+      }
+
       const container = document.getElementById('orders-list');
+      container.innerHTML = `<div class="text-center py-12 text-gray-400"><i class="fas fa-spinner fa-spin text-2xl"></i><p>Loading orders...</p></div>`;
+
       try {
+        // Compat SDK style: db.collection().where().orderBy().get()
         const snapshot = await db.collection('orders')
           .where('userId', '==', currentUser.uid)
           .orderBy('createdAt', 'desc')
           .get();
 
         if (snapshot.empty) {
-          container.innerHTML = `<div class="text-center py-12 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p>No orders yet.</p></div>`;
+          container.innerHTML = `
+            <div class="text-center py-12 text-gray-400">
+              <i class="fas fa-inbox text-3xl"></i>
+              <p class="mt-2">No orders yet.</p>
+            </div>`;
           return;
         }
 
@@ -45,27 +57,39 @@
         snapshot.forEach(doc => {
           const o = doc.data();
           const status = o.status || 'pending';
+          const statusClass = status.toLowerCase();
+          const date = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          }) : 'N/A';
+
           html += `
             <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span class="font-bold text-gray-800">${o.productName || 'Product'}</span>
                 <span class="text-xs text-gray-400 ml-2">#${doc.id.slice(0,8)}</span>
                 <div class="text-sm text-gray-500">$${(o.productPrice || 0).toFixed(2)}</div>
+                ${o.items ? `<div class="text-xs text-gray-400 mt-1">${o.items.length} item(s)</div>` : ''}
               </div>
               <div class="text-right">
-                <span class="order-status-badge ${status}">${status.toUpperCase()}</span>
-                <div class="text-xs text-gray-400 mt-1">${o.createdAt?.toDate?.()?.toLocaleDateString() || 'N/A'}</div>
+                <span class="order-status-badge ${statusClass}">${status.toUpperCase()}</span>
+                <div class="text-xs text-gray-400 mt-1">${date}</div>
               </div>
             </div>
           `;
         });
+
         container.innerHTML = html;
+
       } catch (err) {
-        showToast('Error loading orders: ' + err.message, 'error');
-        container.innerHTML = `<p class="text-red-500">Error: ${err.message}</p>`;
+        console.error('Orders load error:', err);
+        let errorMsg = 'Error loading orders: ' + err.message;
         if (err.message.includes('index')) {
-          container.innerHTML += `<p class="text-sm text-blue-600">⚠️ Please create the required index from Firebase Console.</p>`;
+          errorMsg = '⚠️ Firebase index is being created. Please wait a few minutes and refresh.';
         }
+        showToast(errorMsg, 'error');
+        container.innerHTML = `<p class="text-red-500">${errorMsg}</p>`;
       }
     });
   </script>

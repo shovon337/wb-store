@@ -3,6 +3,7 @@ import { auth } from './firebase-init.js';
 import { currentUser, currentUserData, isAdmin, cart } from './state.js';
 import { showToast } from './utils.js';
 
+// ড্রপডাউন টগল (গ্লোবালভাবে কল করার জন্য window-এ অ্যাটাচ করা)
 window.toggleDropdown = function() {
     const content = document.getElementById('profile-dropdown-content');
     if (content) {
@@ -10,6 +11,7 @@ window.toggleDropdown = function() {
     }
 };
 
+// লগআউট হ্যান্ডলার (গ্লোবালভাবে কল করার জন্য)
 window.handleLogout = async function() {
     try {
         await auth.signOut();
@@ -20,6 +22,7 @@ window.handleLogout = async function() {
     }
 };
 
+// বাইরে ক্লিক করলে ড্রপডাউন বন্ধ করা
 document.addEventListener('click', function(e) {
     const dropdown = document.querySelector('.profile-dropdown');
     if (dropdown && !dropdown.contains(e.target)) {
@@ -28,6 +31,7 @@ document.addEventListener('click', function(e) {
     }
 });
 
+// ন্যাভবার রেন্ডার ফাংশন (প্রতিটি পেজে কল করতে হবে)
 export function renderNavbar() {
     const nav = document.getElementById('main-nav');
     if (!nav) return;
@@ -39,6 +43,7 @@ export function renderNavbar() {
     let authSection = '';
     if (currentUser) {
         const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
+
         authSection = `
             <div class="profile-dropdown">
                 <button onclick="window.toggleDropdown()" class="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 transition px-3 py-2 rounded-full">

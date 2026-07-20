@@ -1,5 +1,6 @@
 // js/firebase-init.js
-// Firebase Compat SDK (CDN) এর সাথে কাজ করার জন্য
+// Firebase Compat SDK (CDN) এর জন্য কনফিগারেশন
+// Firebase SDK ইতিমধ্যে HTML-এ script ট্যাগ দিয়ে লোড করা আছে
 
 const firebaseConfig = {
   apiKey: "AIzaSyBw0tNRx1RPNZ2_D4a0S907e6mwtSYohL4",
@@ -10,17 +11,18 @@ const firebaseConfig = {
   appId: "1:349722080221:web:60c06848b30e507d45bc34"
 };
 
-// Firebase ইতিমধ্যে ইনিশিয়ালাইজ না থাকলে করুন
+// Firebase ইতিমধ্যে ইনিশিয়ালাইজ করা না থাকলে করুন
 if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
 
-// গ্লোবাল অবজেক্ট এক্সপোর্ট (ES Module-এর জন্য)
+// auth ও db এক্সপোর্ট করুন (যাতে অন্যান্য ফাইল import করতে পারে)
 export const auth = firebase.auth();
 export const db = firebase.firestore();
 
-// প্রয়োজনীয় ফাংশনগুলোও export করে দিচ্ছি, যাতে অন্য ফাইলগুলো সরাসরি import করতে পারে
+// প্রয়োজনীয় ফাংশনগুলোও এক্সপোর্ট করুন (সুবিধার জন্য)
 export const signInWithEmailAndPassword = firebase.auth().signInWithEmailAndPassword.bind(firebase.auth());
 export const createUserWithEmailAndPassword = firebase.auth().createUserWithEmailAndPassword.bind(firebase.auth());
+export const onAuthStateChanged = firebase.auth().onAuthStateChanged.bind(firebase.auth());
 export const updateProfile = firebase.auth().currentUser?.updateProfile?.bind(firebase.auth().currentUser) || (() => {});
-// (updateProfile পরে ব্যবহার করতে চাইলে আলাদাভাবে হ্যান্ডেল করতে হবে)
+// বাকি ফাংশনগুলো প্রয়োজনমতো যোগ করা যেতে পারে
