@@ -1,400 +1,350 @@
+<!-- admin.html -->
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SWD Store · Buy & Sell Digital Products</title>
-
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com">
-    </script>
-
-    <!-- Font Awesome Icons -->
+    <title>Admin · SWD Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
-
-    <!-- Firebase SDKs (compat v9) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js">
-    </script>
-
-    <!-- শেয়ার্ড CSS -->
     <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-
-    <!-- ===== টোস্ট নোটিফিকেশন ===== -->
+    <nav id="main-nav"></nav>
     <div id="toast" class="toast"></div>
 
-    <!-- ===== ন্যাভবার (JS ডায়নামিকভাবে রেন্ডার করবে) ===== -->
-    <nav id="main-nav" class="fixed top-0 left-0 w-full nav-glass z-50 transition-shadow duration-300"></nav>
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <h2 class="text-3xl font-bold text-gray-900">⚡ Admin Dashboard</h2>
+        <div class="mt-8 grid md:grid-cols-3 gap-6">
+            <div class="glass-card p-6 rounded-2xl"><i class="fas fa-box text-blue-500 text-3xl"></i><h3 class="font-bold text-xl">Orders</h3><p id="admin-order-count" class="text-2xl font-black text-gray-800">0</p></div>
+            <div class="glass-card p-6 rounded-2xl"><i class="fas fa-cubes text-green-500 text-3xl"></i><h3 class="font-bold text-xl">Products</h3><p id="admin-product-count" class="text-2xl font-black text-gray-800">0</p></div>
+            <div class="glass-card p-6 rounded-2xl"><i class="fas fa-comments text-purple-500 text-3xl"></i><h3 class="font-bold text-xl">Chats</h3><p id="admin-chat-count" class="text-2xl font-black text-gray-800">0</p></div>
+        </div>
 
-    <!-- ============================================================ -->
-    <!-- হিরো সেকশন -->
-    <!-- ============================================================ -->
-    <section id="hero" class="relative pt-28 md:pt-36 pb-12 md:pb-20 px-6 sm:px-8 lg:px-12 min-h-[70vh] flex items-center overflow-hidden">
-        <div class="max-w-7xl mx-auto w-full relative z-10">
-            <div class="grid lg:grid-cols-5 gap-12 lg:gap-16 items-center">
-                <div class="lg:col-span-3 reveal visible">
-                    <div class="hero-badge mb-6" style="background:rgba(0,122,255,0.08); color:#007AFF; border:1px solid rgba(0,122,255,0.12); padding:0.25rem 1rem; border-radius:60px; font-size:0.8rem; font-weight:600; display:inline-flex; align-items:center; gap:0.5rem;">
-                        <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-                        Premium Digital Products
+        <!-- Tabs -->
+        <div class="mt-10 flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+            <button onclick="switchTab('orders')" id="tab-orders" class="px-4 py-2 rounded-t-lg font-semibold text-blue-600 border-b-2 border-blue-600">Orders</button>
+            <button onclick="switchTab('products')" id="tab-products" class="px-4 py-2 rounded-t-lg font-semibold text-gray-600 hover:text-blue-600">Products</button>
+            <button onclick="switchTab('chats')" id="tab-chats" class="px-4 py-2 rounded-t-lg font-semibold text-gray-600 hover:text-blue-600">Chats</button>
+            <button onclick="switchTab('settings')" id="tab-settings" class="px-4 py-2 rounded-t-lg font-semibold text-gray-600 hover:text-blue-600">Settings</button>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="panel-orders" class="mt-6">
+            <div id="admin-orders-list" class="space-y-4"><p class="text-gray-500">Loading orders...</p></div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="panel-products" class="mt-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">Manage Products</h3>
+                <button onclick="showAddProductForm()" class="btn-primary text-sm py-2 px-4"><i class="fas fa-plus"></i> Add Product</button>
+            </div>
+            <div id="admin-products-list" class="grid sm:grid-cols-2 gap-4"><p class="text-gray-500 col-span-full">Loading products...</p></div>
+            <div id="add-product-form" style="display:none;" class="mt-6 glass-card rounded-2xl p-6">
+                <h4 class="font-bold text-gray-800 mb-4" id="form-title">Add New Product</h4>
+                <form id="product-form">
+                    <div class="space-y-4">
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Name *</label><input type="text" id="prod-name" class="form-input" placeholder="e.g. UI Kit Pro" required /></div>
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Description</label><textarea id="prod-desc" class="form-input" rows="3" placeholder="Describe the product..."></textarea></div>
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Price (USD) *</label><input type="number" id="prod-price" class="form-input" placeholder="29.99" step="0.01" required /></div>
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Image URL</label><input type="url" id="prod-image" class="form-input" placeholder="https://example.com/image.jpg" /></div>
+                        <div><label class="block text-sm font-semibold text-gray-700 mb-1.5">Category</label><input type="text" id="prod-category" class="form-input" placeholder="e.g. UI Kit, Template" /></div>
+                        <div class="flex gap-3"><button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Product</button><button type="button" onclick="hideAddProductForm()" class="btn-outline">Cancel</button></div>
                     </div>
-                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 leading-[1.1] tracking-tight">
-                        SWD <span class="gradient-text">Store</span>
-                    </h1>
-                    <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mt-3 leading-[1.2]">
-                        Quality Digital Goods<br class="hidden sm:block" />
-                        <span class="text-gray-600 text-lg sm:text-xl block mt-2">Curated for developers &amp; creators.</span>
-                    </p>
-                    <p class="text-gray-500 text-base sm:text-lg max-w-xl mt-4 leading-relaxed">
-                        Browse our collection of premium digital products. <strong class="text-gray-800">Sign in</strong> to purchase and manage your orders.
-                    </p>
-                    <div class="flex flex-wrap gap-4 mt-8">
-                        <a href="#products" class="btn-primary"><i class="fas fa-shopping-bag"></i> Browse Products</a>
-                        <a href="auth.html" class="btn-outline"><i class="fas fa-sign-in-alt"></i> Sign In</a>
-                    </div>
-                </div>
-                <div class="lg:col-span-2 flex justify-center lg:justify-end reveal reveal-delay-1">
-                    <div class="relative w-full max-w-sm">
-                        <div class="glass rounded-2xl p-1 shadow-xl">
-                            <div class="w-full h-full rounded-2xl bg-white/50 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center">
-                                <div class="w-20 h-20 rounded-full gradient-bg flex items-center justify-center text-white text-3xl mb-4 shadow-lg shadow-blue-500/20">
-                                    <i class="fas fa-store"></i>
-                                </div>
-                                <h3 class="text-xl font-bold text-gray-800">SWD Store</h3>
-                                <p class="text-sm text-gray-500 mt-1">Premium Digital Products</p>
-                                <div class="flex gap-3 mt-4 text-blue-500 text-lg">
-                                    <i class="fas fa-code"></i><i class="fas fa-paint-brush"></i><i class="fas fa-database"></i><i class="fas fa-cloud"></i>
-                                </div>
-                                <div class="w-full h-1.5 bg-gray-200 rounded-full mt-4 overflow-hidden">
-                                    <div class="w-full h-full gradient-bg rounded-full"></div>
-                                </div>
-                                <p class="text-xs text-gray-400 mt-2">100% secure · Instant delivery</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
-    </section>
 
-    <!-- ============================================================ -->
-    <!-- প্রোডাক্ট সেকশন -->
-    <!-- ============================================================ -->
-    <section id="products" class="py-20 px-6 sm:px-8 lg:px-12 bg-white/40 backdrop-blur-sm border-t border-b border-gray-200/30">
-        <div class="max-w-7xl mx-auto">
-            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
-                <span class="text-blue-600 text-sm font-semibold uppercase tracking-wider bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100">Store</span>
-                <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-4">Featured <span class="gradient-text">Products</span></h2>
-                <div class="w-12 h-1 gradient-bg rounded-full mx-auto mt-4"></div>
-                <p class="text-gray-500 mt-4 max-w-2xl mx-auto">Sign in to purchase. All items come with lifetime updates.</p>
-            </div>
-            <!-- প্রোডাক্ট গ্রিড (JS দ্বারা পূর্ণ হবে) -->
-            <div id="products-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                <!-- স্কেলেটন লোডার JS দেখাবে -->
-            </div>
+        <!-- Chats Tab -->
+        <div id="panel-chats" class="mt-6 hidden">
+            <div id="admin-chats-list" class="space-y-4"><p class="text-gray-500">Loading conversations...</p></div>
         </div>
-    </section>
 
-    <!-- ============================================================ -->
-    <!-- ABOUT সেকশন -->
-    <!-- ============================================================ -->
-    <section id="about-store" class="py-20 px-6 sm:px-8 lg:px-12">
-        <div class="max-w-4xl mx-auto text-center reveal">
-            <span class="text-blue-600 text-sm font-semibold uppercase tracking-wider bg-blue-50 px-4 py-1.5 rounded-full border border-blue-100">About</span>
-            <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-4">Why <span class="gradient-text">SWD Store</span>?</h2>
-            <div class="w-12 h-1 gradient-bg rounded-full mx-auto mt-4"></div>
-            <p class="text-gray-500 mt-6 leading-relaxed max-w-2xl mx-auto">
-                SWD Store is your trusted source for high-quality digital products. Every item is carefully crafted,
-                tested, and backed by dedicated support.
-            </p>
-            <div class="grid sm:grid-cols-3 gap-6 mt-10">
-                <div class="glass-card rounded-2xl p-6">
-                    <i class="fas fa-shield-alt text-blue-500 text-3xl mb-3"></i>
-                    <h4 class="font-bold text-gray-800">Secure</h4>
-                    <p class="text-sm text-gray-500">Safe payments &amp; data protection</p>
-                </div>
-                <div class="glass-card rounded-2xl p-6">
-                    <i class="fas fa-bolt text-yellow-500 text-3xl mb-3"></i>
-                    <h4 class="font-bold text-gray-800">Instant</h4>
-                    <p class="text-sm text-gray-500">Immediate access after purchase</p>
-                </div>
-                <div class="glass-card rounded-2xl p-6">
-                    <i class="fas fa-headset text-emerald-500 text-3xl mb-3"></i>
-                    <h4 class="font-bold text-gray-800">Support</h4>
-                    <p class="text-sm text-gray-500">24/7 dedicated customer care</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============================================================ -->
-    <!-- ফুটার -->
-    <!-- ============================================================ -->
-    <footer class="glass border-t border-gray-200/30 py-8 px-6 sm:px-8 lg:px-12">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
-            <div class="font-medium text-gray-700">2026 SWD Store · All rights reserved.</div>
-            <div class="flex items-center gap-3">
-                <a href="#" class="social-icon" style="width:40px;height:40px;border-radius:60px;background:rgba(255,255,255,0.8);backdrop-filter:blur(4px);color:var(--text-secondary);border:1px solid var(--border-color);display:inline-flex;align-items:center;justify-content:center;transition:all 0.3s ease;">
-                    <i class="fab fa-github"></i>
-                </a>
-                <a href="#" class="social-icon" style="width:40px;height:40px;border-radius:60px;background:rgba(255,255,255,0.8);backdrop-filter:blur(4px);color:var(--text-secondary);border:1px solid var(--border-color);display:inline-flex;align-items:center;justify-content:center;transition:all 0.3s ease;">
-                    <i class="fab fa-linkedin-in"></i>
-                </a>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ============================================================ -->
-    <!-- কার্ট ড্রয়ার ও ওভারলে -->
-    <!-- ============================================================ -->
-    <div id="cart-overlay" onclick="window.closeCart()"></div>
-    <div id="cart-drawer">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-900">Your Cart</h2>
-            <button onclick="window.closeCart()" class="text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
-        </div>
-        <div id="cart-items" class="flex-1 overflow-y-auto"><p class="text-gray-400 text-center mt-8">Your cart is empty.</p></div>
-        <div class="border-t border-gray-200 pt-4 mt-4">
-            <div class="flex justify-between text-lg font-bold text-gray-900"><span>Total</span><span id="cart-total">$0.00</span></div>
-            <button class="btn-primary w-full mt-4 justify-center" onclick="window.checkoutCart()"><i class="fas fa-check-circle"></i> Checkout</button>
-        </div>
-    </div>
-
-    <!-- ============================================================ -->
-    <!-- চেকআউট মডাল (বাই) -->
-    <!-- ============================================================ -->
-    <div id="buy-modal" class="modal-overlay">
-        <div class="modal-box relative">
-            <button class="modal-close" onclick="closeModal('buy-modal')">&times;</button>
-            <div id="buy-content">
-                <h3 class="text-2xl font-bold text-gray-900 mb-1" id="buy-product-title">Product Name</h3>
-                <p class="text-gray-500 text-sm mb-4" id="buy-product-price">$0.00</p>
-                <div class="bg-blue-50 rounded-xl p-4 mb-4 border border-blue-100">
-                    <p class="text-sm text-blue-700 font-medium"><i class="fas fa-info-circle"></i> Pay via any of these methods:</p>
-                    <div class="flex flex-wrap gap-3 mt-2">
-                        <span class="bg-white px-3 py-1.5 rounded-full text-sm font-semibold text-gray-700 border border-gray-200"><i class="fas fa-mobile-alt text-blue-500"></i> bKash</span>
-                        <span class="bg-white px-3 py-1.5 rounded-full text-sm font-semibold text-gray-700 border border-gray-200"><i class="fas fa-mobile-alt text-green-500"></i> Nagad</span>
-                        <span class="bg-white px-3 py-1.5 rounded-full text-sm font-semibold text-gray-700 border border-gray-200"><i class="fab fa-bitcoin text-orange-500"></i> USDt (TRC20)</span>
-                    </div>
-                </div>
+        <!-- Settings Tab -->
+        <div id="panel-settings" class="mt-6 hidden">
+            <div class="glass-card rounded-2xl p-6 max-w-lg">
+                <h3 class="font-bold text-gray-800 mb-2">⚙️ Store Settings</h3>
+                <p class="text-sm text-gray-500 mb-4">Update payment address (bKash/Nagad/USDt)</p>
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">Payment Address</label>
                         <div class="flex gap-2">
-                            <input type="text" id="payment-address" class="form-input flex-1" readonly />
-                            <button onclick="window.copyPaymentAddress()" class="btn-outline text-sm px-4 py-2 flex-shrink-0"><i class="fas fa-copy"></i></button>
+                            <input type="text" id="admin-payment-address" class="form-input flex-1" placeholder="bKash: 017XXXXXXXX..." />
+                            <button onclick="savePaymentSettings()" class="btn-primary text-sm px-4 py-2 flex-shrink-0"><i class="fas fa-save"></i> Save</button>
                         </div>
-                        <p class="text-xs text-gray-400 mt-1">Send the exact amount to this address.</p>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Transaction ID</label>
-                        <input type="text" id="transaction-id" class="form-input" placeholder="Enter your transaction ID" required />
-                    </div>
-                    <button id="place-order-btn" class="btn-primary w-full justify-center"><i class="fas fa-check-circle"></i> Place Order</button>
+                    <div class="dropdown-divider"></div>
+                    <div class="flex items-center justify-between"><span class="text-sm text-gray-700">Admin Email</span><span class="text-sm font-semibold text-gray-900">developer2962012@gmail.com</span></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- জাভাস্ক্রিপ্ট মডিউল লোড -->
-    <!-- ============================================================ -->
     <script type="module">
-        // ========== ইম্পোর্ট ==========
+        // ========== সব ইম্পোর্ট ঠিক করা হয়েছে ==========
+        import { auth, db } from './js/firebase-init.js';
         import { renderNavbar } from './js/navbar.js';
-        import { initAuthState, currentUser, currentUserData, cart, saveCart } from './js/state.js';
-        import { loadProducts } from './js/products.js';
-        import { showToast, openModal, closeModal, copyPaymentAddress } from './js/utils.js';
+        import { initAuthState, isAdmin, currentUser, currentUserData } from './js/state.js';
+        import { showToast } from './js/utils.js';
+        import { 
+            collection, getCountFromServer, getDocs, doc, updateDoc, deleteDoc, addDoc, serverTimestamp,
+            query, orderBy, onSnapshot, where, getDoc, setDoc, limit
+        } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
 
-        // ১. গ্লোবাল ফাংশন
-        window.openModal = openModal;
-        window.closeModal = closeModal;
-        window.copyPaymentAddress = copyPaymentAddress;
-        window.showToast = showToast;
+        renderNavbar();
 
-        // ২. কার্ট ড্রয়ার টগল
-        window.toggleCartDrawer = function() {
-            const drawer = document.getElementById('cart-drawer');
-            const overlay = document.getElementById('cart-overlay');
-            if (drawer) {
-                drawer.classList.toggle('open');
-                if (overlay) overlay.classList.toggle('open');
-                document.body.style.overflow = drawer.classList.contains('open') ? 'hidden' : '';
-            }
-        };
+        let unsubOrders = null;
+        let unsubChats = null;
+        let editingProductId = null;
 
-        window.closeCart = function() {
-            const drawer = document.getElementById('cart-drawer');
-            const overlay = document.getElementById('cart-overlay');
-            if (drawer) drawer.classList.remove('open');
-            if (overlay) overlay.classList.remove('open');
-            document.body.style.overflow = '';
-        };
+        initAuthState(async () => {
+            if (!currentUser) { window.location.href = 'auth.html'; return; }
+            if (!isAdmin) { showToast('Access denied. Admins only.', 'error'); window.location.href = 'index.html'; return; }
+            
+            // কাউন্ট লোড
+            const ordersSnap = await getCountFromServer(collection(db, 'orders'));
+            const prodSnap = await getCountFromServer(collection(db, 'products'));
+            const chatSnap = await getCountFromServer(collection(db, 'chats'));
+            document.getElementById('admin-order-count').textContent = ordersSnap.data().count;
+            document.getElementById('admin-product-count').textContent = prodSnap.data().count;
+            document.getElementById('admin-chat-count').textContent = chatSnap.data().count;
 
-        // ৩. কার্ট UI রেন্ডার
-        function renderCartUI() {
-            const items = document.getElementById('cart-items');
-            const totalEl = document.getElementById('cart-total');
-            if (!items || !totalEl) return;
+            // ডিফল্ট ট্যাব
+            switchTab('orders');
+        });
 
-            if (cart.length === 0) {
-                items.innerHTML = `<p class="text-gray-400 text-center mt-8">Your cart is empty.</p>`;
-                totalEl.textContent = '$0.00';
-                return;
-            }
-
-            let html = '', total = 0;
-            cart.forEach(item => {
-                total += item.price * item.qty;
-                html += `
-                    <div class="cart-item">
-                        ${item.image ? `<img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'" />` : `<div style="width:50px;height:50px;background:#e8ecf0;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8e8e93;"><i class="fas fa-image"></i></div>`}
-                        <div class="item-details"><div class="item-name">${item.name}</div><div class="item-price">$${item.price.toFixed(2)} × ${item.qty}</div></div>
-                        <button onclick="window.removeFromCart('${item.id}')" class="item-remove"><i class="fas fa-trash-alt"></i></button>
-                    </div>
-                `;
+        // Tab Switching
+        window.switchTab = function(tab) {
+            document.querySelectorAll('[id^="panel-"]').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[id^="tab-"]').forEach(el => {
+                el.classList.remove('text-blue-600', 'border-blue-600');
+                el.classList.add('text-gray-600');
             });
-            items.innerHTML = html;
-            totalEl.textContent = '$' + total.toFixed(2);
+            document.getElementById(`panel-${tab}`).classList.remove('hidden');
+            const tabBtn = document.getElementById(`tab-${tab}`);
+            tabBtn.classList.add('text-blue-600', 'border-blue-600');
+            tabBtn.classList.remove('text-gray-600');
+
+            if (tab === 'orders') loadAdminOrders();
+            else if (tab === 'products') loadAdminProducts();
+            else if (tab === 'chats') loadAdminChats();
+            else if (tab === 'settings') loadPaymentSettings();
+        };
+
+        // ===== ORDERS =====
+        function loadAdminOrders() {
+            const container = document.getElementById('admin-orders-list');
+            container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading orders...</p>`;
+            if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+            unsubOrders = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), (snapshot) => {
+                if (snapshot.empty) {
+                    container.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fas fa-inbox text-3xl"></i><p>No orders yet.</p></div>`;
+                    return;
+                }
+                let html = '';
+                snapshot.forEach((doc) => {
+                    const o = doc.data();
+                    const id = doc.id;
+                    const status = o.status || 'pending';
+                    html += `
+                        <div class="glass-card rounded-2xl p-5">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div>
+                                    <span class="font-semibold text-gray-800">${o.productName || 'Product'}</span>
+                                    <span class="text-sm text-gray-500 ml-2">#${id.slice(0,8)}</span>
+                                    <div class="text-sm text-gray-500">${o.userName || o.userEmail || 'Unknown'}</div>
+                                    <div class="text-sm text-gray-500">TX: ${o.transactionId || 'N/A'}</div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-lg font-bold text-gray-900">$${(o.productPrice || 0).toFixed(2)}</span>
+                                    <div class="mt-1">
+                                        <select onchange="window.updateOrderStatus('${id}', this.value)" class="text-sm border rounded-full px-3 py-1 bg-white">
+                                            <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
+                                            <option value="confirmed" ${status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                            <option value="shipped" ${status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                                            <option value="delivered" ${status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                        </select>
+                                    </div>
+                                    <span class="order-status-badge ${status} mt-1 inline-block">${status.toUpperCase()}</span>
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-400 mt-2">${o.createdAt?.toDate?.()?.toLocaleString() || 'Just now'}</div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
         }
 
-        window.removeFromCart = function(productId) {
-            const index = cart.findIndex(item => item.id === productId);
-            if (index !== -1) {
-                cart.splice(index, 1);
-                saveCart();
-                renderCartUI();
-                renderNavbar();
-                showToast('Removed from cart.', 'info');
-            }
+        window.updateOrderStatus = async function(orderId, status) {
+            try { await updateDoc(doc(db, 'orders', orderId), { status });
+                showToast('Order status updated!', 'success'); } catch (err) { showToast('Error: ' + err.message, 'error'); }
         };
 
-        // ৪. চেকআউট
-        window.checkoutCart = function() {
-            if (!currentUser) {
-                showToast('Please sign in to checkout.', 'error');
-                window.location.href = 'auth.html';
-                return;
-            }
-            if (cart.length === 0) {
-                showToast('Cart is empty.', 'error');
-                return;
-            }
-            const first = cart[0];
-            const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-            document.getElementById('buy-product-title').textContent = first.name + (cart.length > 1 ? ` (+${cart.length-1} more)` : '');
-            document.getElementById('buy-product-price').textContent = '$' + total.toFixed(2);
-            document.getElementById('transaction-id').value = '';
-            window.closeCart();
-            openModal('buy-modal');
-        };
-
-        // ৫. অর্ডার প্লেস
-        document.getElementById('place-order-btn').addEventListener('click', async function() {
-            if (!currentUser || cart.length === 0) {
-                showToast('Cart is empty.', 'error');
-                return;
-            }
-            const txid = document.getElementById('transaction-id').value.trim();
-            if (!txid) {
-                showToast('Enter transaction ID.', 'error');
-                return;
-            }
-            const btn = this;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-
+        // ===== PRODUCTS =====
+        async function loadAdminProducts() {
+            const container = document.getElementById('admin-products-list');
+            container.innerHTML = `<p class="text-gray-500 col-span-full"><i class="fas fa-spinner fa-spin"></i> Loading products...</p>`;
             try {
-                const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-                const productNames = cart.map(i => i.name).join(', ');
-                const productIds = cart.map(i => i.id);
-
-                const { db } = await import('./js/firebase-init.js');
-                const { collection, addDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js");
-
-                await addDoc(collection(db, 'orders'), {
-                    userId: currentUser.uid,
-                    userEmail: currentUser.email,
-                    userName: currentUserData?.name || 'User',
-                    productIds: productIds,
-                    productName: productNames,
-                    productPrice: total,
-                    transactionId: txid,
-                    status: 'pending',
-                    createdAt: serverTimestamp(),
-                    paymentMethod: 'manual',
-                    items: cart.map(i => ({ name: i.name, price: i.price, qty: i.qty, id: i.id }))
-                });
-
-                showToast('Order placed! Awaiting confirmation.', 'success');
-                closeModal('buy-modal');
-                cart = [];
-                saveCart();
-                renderCartUI();
-                renderNavbar();
-                document.getElementById('transaction-id').value = '';
-                window.closeCart();
-            } catch (err) {
-                showToast('Error: ' + err.message, 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-check-circle"></i> Place Order';
-            }
-        });
-
-        // ৬. ইনিশিয়ালাইজেশন
-        renderNavbar();
-        initAuthState(() => {
-            renderNavbar();
-            renderCartUI();
-        });
-        loadProducts('products-grid');
-        renderCartUI();
-
-        // ৭. স্ক্রল রিভিল
-        document.querySelectorAll('.reveal').forEach(el => {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) entry.target.classList.add('visible');
-                });
-            }, { threshold: 0.1, rootMargin: '0px 0px -20px 0px' });
-            observer.observe(el);
-        });
-
-        // ৮. মোবাইল মেনু
-        document.addEventListener('click', function(e) {
-            const toggle = document.getElementById('menu-toggle');
-            const menu = document.getElementById('mobile-menu');
-            if (toggle && menu && !toggle.contains(e.target) && !menu.contains(e.target)) {
-                menu.classList.add('hidden');
-                const icon = toggle.querySelector('i');
-                if (icon) {
-                    icon.classList.remove('fa-times');
-                    icon.classList.add('fa-bars');
+                const snap = await getDocs(query(collection(db, 'products'), orderBy('createdAt', 'desc')));
+                if (snap.empty) {
+                    container.innerHTML = `<div class="col-span-full text-center py-8 text-gray-400"><i class="fas fa-box-open text-3xl"></i><p>No products.</p></div>`;
+                    return;
                 }
-            }
+                let html = '';
+                snap.forEach((doc) => {
+                    const p = doc.data();
+                    const id = doc.id;
+                    html += `
+                        <div class="glass-card rounded-2xl p-4 flex flex-col">
+                            <div class="flex items-start gap-3">
+                                ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-16 h-16 rounded-lg object-cover" onerror="this.style.display='none'" />` : `<div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-image"></i></div>`}
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-bold text-gray-800">${p.name || 'Unnamed'}</h4>
+                                    <p class="text-sm text-gray-500 truncate">${p.description || ''}</p>
+                                    <span class="text-sm font-bold text-blue-600">$${(p.price || 0).toFixed(2)}</span>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 mt-3">
+                                <button onclick="editProduct('${id}')" class="btn-outline text-sm py-1 px-3"><i class="fas fa-edit"></i> Edit</button>
+                                <button onclick="deleteProduct('${id}')" class="btn-danger text-sm py-1 px-3"><i class="fas fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (err) { container.innerHTML = `<p class="text-red-400 col-span-full">Error: ${err.message}</p>`; }
+        }
+
+        window.showAddProductForm = function() {
+            const form = document.getElementById('add-product-form');
+            form.style.display = 'block';
+            form.scrollIntoView({ behavior: 'smooth' });
+            editingProductId = null;
+            document.getElementById('product-form').reset();
+            document.getElementById('form-title').textContent = 'Add New Product';
+        };
+
+        window.hideAddProductForm = function() {
+            document.getElementById('add-product-form').style.display = 'none';
+            editingProductId = null;
+        };
+
+        document.getElementById('product-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value.trim();
+            const desc = document.getElementById('prod-desc').value.trim();
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const image = document.getElementById('prod-image').value.trim();
+            const category = document.getElementById('prod-category').value.trim();
+            if (!name || !price) { showToast('Name and price required.', 'error'); return; }
+            try {
+                const data = { name, description: desc || '', price, image: image || '', category: category || 'General', updatedAt: serverTimestamp() };
+                if (editingProductId) {
+                    await updateDoc(doc(db, 'products', editingProductId), data);
+                    showToast('Product updated!', 'success');
+                    editingProductId = null;
+                } else {
+                    data.createdAt = serverTimestamp();
+                    await addDoc(collection(db, 'products'), data);
+                    showToast('Product added!', 'success');
+                }
+                hideAddProductForm();
+                loadAdminProducts();
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
         });
 
-        // ৯. ESC কী
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                document.querySelectorAll('.modal-overlay.active').forEach(el => el.classList.remove('active'));
-                document.body.style.overflow = '';
-                window.closeCart();
-            }
-        });
+        window.editProduct = async function(productId) {
+            try {
+                const docSnap = await getDoc(doc(db, 'products', productId));
+                if (!docSnap.exists()) { showToast('Product not found.', 'error'); return; }
+                const p = docSnap.data();
+                editingProductId = productId;
+                document.getElementById('prod-name').value = p.name || '';
+                document.getElementById('prod-desc').value = p.description || '';
+                document.getElementById('prod-price').value = p.price || '';
+                document.getElementById('prod-image').value = p.image || '';
+                document.getElementById('prod-category').value = p.category || '';
+                document.getElementById('form-title').textContent = 'Edit Product';
+                document.getElementById('add-product-form').style.display = 'block';
+                document.getElementById('add-product-form').scrollIntoView({ behavior: 'smooth' });
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+        };
 
-        console.log('🚀 SWD Store (Index) loaded successfully!');
-        console.log('🔑 Admin: developer2962012@gmail.com');
+        window.deleteProduct = async function(productId) {
+            if (!confirm('Delete this product?')) return;
+            try { await deleteDoc(doc(db, 'products', productId));
+                showToast('Product deleted.', 'info');
+                loadAdminProducts(); } catch (err) { showToast('Error: ' + err.message, 'error'); }
+        };
+
+        // ===== CHATS =====
+        function loadAdminChats() {
+            const container = document.getElementById('admin-chats-list');
+            container.innerHTML = `<p class="text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading messages...</p>`;
+            if (unsubChats) { unsubChats(); unsubChats = null; }
+            unsubChats = onSnapshot(query(collection(db, 'chats'), orderBy('timestamp', 'desc'), limit(100)), (snapshot) => {
+                if (snapshot.empty) {
+                    container.innerHTML = `<div class="text-center py-8 text-gray-400"><i class="fas fa-comment-slash text-3xl"></i><p>No messages yet.</p></div>`;
+                    return;
+                }
+                let html = '';
+                const msgs = [];
+                snapshot.forEach((doc) => { const m = doc.data(); msgs.push({ id: doc.id, ...m }); });
+                msgs.reverse();
+                msgs.forEach((m) => {
+                    const isUser = m.role === 'user';
+                    const time = m.timestamp?.toDate?.()?.toLocaleString() || 'Just now';
+                    html += `
+                        <div class="glass-card rounded-2xl p-4 ${isUser ? 'border-l-4 border-blue-400' : 'border-l-4 border-emerald-400'}">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <span class="font-semibold text-gray-800">${m.name || 'User'}</span>
+                                    <span class="text-xs text-gray-400 ml-2">${m.email || ''}</span>
+                                    <span class="text-xs ${isUser ? 'text-blue-500' : 'text-emerald-500'} ml-2">${isUser ? 'User' : 'Admin'}</span>
+                                </div>
+                                <span class="text-xs text-gray-400">${time}</span>
+                            </div>
+                            <p class="text-gray-700 mt-1">${m.text || ''}</p>
+                            ${m.reply ? `<div class="mt-2 text-sm bg-gray-50 p-2 rounded-lg text-gray-600 border border-gray-200"><i class="fas fa-reply text-gray-400"></i> ${m.reply}</div>` : ''}
+                            ${!m.reply && isUser ? `<button onclick="replyToChat('${m.id}')" class="text-xs text-blue-500 mt-2 hover:underline">Reply</button>` : ''}
+                        </div>
+                    `;
+                });
+                container.innerHTML = html || '<p class="text-gray-400">No messages.</p>';
+            });
+        }
+
+        window.replyToChat = async function(messageId) {
+            const reply = prompt('Enter your reply:');
+            if (!reply) return;
+            try {
+                await updateDoc(doc(db, 'chats', messageId), { reply, repliedAt: serverTimestamp() });
+                showToast('Reply sent!', 'success');
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+        };
+
+        // ===== SETTINGS =====
+        function loadPaymentSettings() {
+            const input = document.getElementById('admin-payment-address');
+            getDoc(doc(db, 'settings', 'store')).then((docSnap) => {
+                if (docSnap.exists()) {
+                    input.value = docSnap.data().paymentAddress || '';
+                } else {
+                    input.value = 'bKash: 017XXXXXXXX | Nagad: 018XXXXXXXX | USDt: 0x...';
+                }
+            }).catch(() => {});
+        }
+
+        window.savePaymentSettings = async function() {
+            const addr = document.getElementById('admin-payment-address').value.trim();
+            if (!addr) { showToast('Address cannot be empty.', 'error'); return; }
+            try {
+                await setDoc(doc(db, 'settings', 'store'), { paymentAddress: addr }, { merge: true });
+                showToast('Payment settings updated!', 'success');
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+        };
     </script>
 </body>
 </html>

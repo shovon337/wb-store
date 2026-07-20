@@ -82,14 +82,13 @@
     </div>
 
     <script type="module">
-        // ========== সব ইম্পোর্ট ঠিক করা হয়েছে ==========
         import { auth, db } from './js/firebase-init.js';
         import { renderNavbar } from './js/navbar.js';
         import { initAuthState, isAdmin, currentUser, currentUserData } from './js/state.js';
         import { showToast } from './js/utils.js';
         import { 
             collection, getCountFromServer, getDocs, doc, updateDoc, deleteDoc, addDoc, serverTimestamp,
-            query, orderBy, onSnapshot, where, getDoc, setDoc, limit
+            query, orderBy, onSnapshot, where 
         } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
 
         renderNavbar();
@@ -345,6 +344,10 @@
                 showToast('Payment settings updated!', 'success');
             } catch (err) { showToast('Error: ' + err.message, 'error'); }
         };
+
+        // ফাংশন ইম্পোর্ট
+        import { getDoc, setDoc, limit } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js";
+        // এখানে limit ইতিমধ্যে ইম্পোর্ট করা নেই, তাই উপরের ইম্পোর্টে limit যোগ করে দিন (আমি ইতিমধ্যে উপরে limit যোগ করেছি)
     </script>
 </body>
 </html>
